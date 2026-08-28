@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WorkoutCalendar</RootNamespace>
+    <AssemblyName>WorkoutCalendar</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="8.0.0" />
+  </ItemGroup>
+
+  <!--
+    Exclude stray build-artifact directories (obj_clean, obj2, bin_clean) from the
+    default **/*.cs and **/* globs. The SDK only auto-excludes bin/ and obj/, so
+    these leftover folders' generated AssemblyInfo/AssemblyAttributes files were
+    being compiled and causing CS0579 "Duplicate attribute" errors.
+  -->
+  <ItemGroup>
+    <Compile Remove="obj_clean/**" />
+    <Compile Remove="obj2/**" />
+    <Compile Remove="bin_clean/**" />
+    <Content Remove="obj_clean/**" />
+    <Content Remove="obj2/**" />
+    <Content Remove="bin_clean/**" />
+    <None Remove="obj_clean/**" />
+    <None Remove="obj2/**" />
+    <None Remove="bin_clean/**" />
+    <EmbeddedResource Remove="obj_clean/**" />
+    <EmbeddedResource Remove="obj2/**" />
+    <EmbeddedResource Remove="bin_clean/**" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,39 @@
+@model WorkoutCalendar.Models.Workout
+@{
+    ViewData["Title"] = "Delete Workout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-danger fw-semibold">
+                    Are you sure you want to delete this workout?
+                </p>
+                <hr />
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Date</dt>
+                    <dd class="col-sm-8">@Model.WorkoutDate.ToString("MMMM d, yyyy")</dd>
+                    <dt class="col-sm-4">Type</dt>
+                    <dd class="col-sm-8">@Model.WorkoutType</dd>
+                    <dt class="col-sm-4">Distance</dt>
+                    <dd class="col-sm-8">@(Model.DistanceKm.HasValue ? $"{Model.DistanceKm.Value:F2} km" : "—")</dd>
+                    <dt class="col-sm-4">Duration</dt>
+                    <dd class="col-sm-8">@(Model.DurationMinutes.HasValue ? $"{Model.DurationMinutes.Value} min" : "—")</dd>
+                </dl>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <form asp-action="DeletePost" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('This action cannot be undone. Delete this workout?');">
+                        Yes, Delete
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
