@@ -201,8 +201,50 @@ public class WorkoutController : Controller
     }
 
     // ──────────────────────────────────────────────
+    //  CSV Export
+    // ──────────────────────────────────────────────
+    [HttpGet]
+    public async Task<IActionResult> ExportCsv()
+    {
+        var userId = CurrentUserId;
+        var workouts = await _workoutService.GetAllAsync(userId);
+
+        using var stream = new MemoryStream();
+        using var writer = new StreamWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+
+        // Header
+        writer.WriteLine("Date,Type,Distance (km),Calories Burned,Duration (min),Notes");
+
+        foreach (var w in workouts)
+        {
+            var date = w.WorkoutDate.ToString("yyyy-MM-dd");
+            var type = w.WorkoutType.ToString();
+            var dist = w.DistanceKm.HasValue ? w.DistanceKm.Value.ToString("0.##") : "";
+            var cal  = w.CaloriesBurned.HasValue ? w.CaloriesBurned.Value.ToString() : "";
+            var dur  = w.DurationMinutes.HasValue ? w.DurationMinutes.Value.ToString() : "";
+            var notes = EscapeCsvField(w.Notes ?? "");
+
+            writer.WriteLine($"{date},{type},{dist},{cal},{dur},{notes}");
+        }
+
+        writer.Flush();
+        stream.Position = 0;
+
+        var filename = $"workouts_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+        return File(stream, "text/csv", filename);
+    }
+
+    // ──────────────────────────────────────────────
     //  Helpers
     // ──────────────────────────────────────────────
+    private static string EscapeCsvField(string value)
+    {
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
+        {
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+        return value;
+    }
     private static string GetWorkoutColor(WorkoutType type) => type switch
     {
         WorkoutType.Running  => "#28a745",  // Green

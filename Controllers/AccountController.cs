@@ -85,6 +85,7 @@ public class AccountController : Controller
         // Auto-login after successful registration.
         await _signInManager.SignInAsync(user, isPersistent: false);
         _logger.LogInformation("New user registered: {Username}", user.UserName);
+        TempData["SuccessMessage"] = $"Welcome, {user.UserName}! Your account has been created.";
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
@@ -140,6 +141,7 @@ public class AccountController : Controller
         if (signInResult.Succeeded)
         {
             _logger.LogInformation("User signed in: {Username}", user.UserName);
+            TempData["SuccessMessage"] = $"Welcome back, {user.UserName}!";
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {

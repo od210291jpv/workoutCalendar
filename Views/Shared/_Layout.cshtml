@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Workout Calendar</title>
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " – Workout Calendar" : "Workout Calendar")</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
@@ -12,8 +13,10 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-3">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Workout Calendar</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">
+                    <span class="me-1">🏋️</span>Workout Calendar
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -22,22 +25,30 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Workout" asp-action="Index">Workouts</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <ul class="navbar-nav align-items-center gap-2">
+                        <li class="nav-item">
+                            <button id="themeToggle" class="btn btn-sm btn-outline-light" aria-label="Toggle dark mode">🌙</button>
+                        </li>
+                        <partial name="_LoginPartial" />
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            <partial name="_FlashMessages" />
             @RenderBody()
         </main>
     </div>
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; @DateTime.Now.Year - Workout Calendar
+    <footer class="border-top footer text-muted py-3">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-1">
+            <span>&copy; @DateTime.Now.Year – Workout Calendar</span>
+            <span class="small">Built with ASP.NET Core 8 &amp; Bootstrap 5</span>
         </div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/dark-mode.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

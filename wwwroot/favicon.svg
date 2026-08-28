@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="30" fill="#0d6efd"/>
+  <!-- Dumbbell icon -->
+  <rect x="12" y="26" width="8" height="12" rx="2" fill="#fff"/>
+  <rect x="44" y="26" width="8" height="12" rx="2" fill="#fff"/>
+  <rect x="20" y="29" width="24" height="6" rx="2" fill="#fff"/>
+  <!-- Small weight plates -->
+  <rect x="10" y="28" width="4" height="8" rx="1" fill="#adb5bd"/>
+  <rect x="50" y="28" width="4" height="8" rx="1" fill="#adb5bd"/>
+</svg>

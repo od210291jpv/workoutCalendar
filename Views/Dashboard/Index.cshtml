@@ -1,5 +1,157 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
-<h1>Dashboard</h1>
-<p>Statistics and charts will be available in a later step.</p>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">📊 Dashboard</h1>
+    <div class="d-flex align-items-center gap-2">
+        <label for="dashYear" class="form-label mb-0">Year:</label>
+        <select id="dashYear" class="form-select form-select-sm" style="width:auto;"></select>
+        <label for="dashMonth" class="form-label mb-0">Month:</label>
+        <select id="dashMonth" class="form-select form-select-sm" style="width:auto;"></select>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  Streak Badge                              -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="streakBadge" class="alert alert-warning d-flex align-items-center gap-2 mb-4" style="display:none;">
+    <span class="fs-4">🔥</span>
+    <span id="streakText" class="fw-semibold"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  Summary Cards                             -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="row g-3 mb-4" id="summaryCards">
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body text-center">
+                <div class="fs-2 mb-1">📅</div>
+                <div class="display-6 fw-bold" id="sumWorkouts">–</div>
+                <div class="small text-white-50">Workouts (this month)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-success h-100">
+            <div class="card-body text-center">
+                <div class="fs-2 mb-1">🏃</div>
+                <div class="display-6 fw-bold" id="sumDistance">–</div>
+                <div class="small text-white-50">Total Distance (km)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-danger h-100">
+            <div class="card-body text-center">
+                <div class="fs-2 mb-1">🔥</div>
+                <div class="display-6 fw-bold" id="sumCalories">–</div>
+                <div class="small text-white-50">Total Calories</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-info h-100">
+            <div class="card-body text-center">
+                <div class="fs-2 mb-1">⏱️</div>
+                <div class="display-6 fw-bold" id="sumDuration">–</div>
+                <div class="small text-white-50">Avg Duration (min)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  Charts Row                                -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">📈 Daily Calories</div>
+            <div class="card-body">
+                <canvas id="chartDailyCalories" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">📊 Workouts by Type</div>
+            <div class="card-body">
+                <canvas id="chartTypeBreakdown" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">📉 12-Month Distance Trend</div>
+            <div class="card-body">
+                <canvas id="chartMonthlyTrend" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  Recent Workouts + Achievements            -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">🕐 Recent Workouts</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Distance</th>
+                                <th>Calories</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentWorkoutsBody">
+                            <tr><td colspan="5" class="text-center text-muted py-3">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">🏆 Achievements</div>
+            <div class="card-body" id="achievementsContainer">
+                <div class="text-center text-muted py-3">Loading…</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .achievement-unlocked {
+            background: rgba(40, 167, 69, 0.06);
+            border-radius: 0.5rem;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+        .achievement-locked {
+            opacity: 0.45;
+            border-radius: 0.5rem;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+        .card-header {
+            border-bottom: 1px solid #dee2e6;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

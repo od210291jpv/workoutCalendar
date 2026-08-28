@@ -112,4 +112,15 @@ public class WorkoutService : IWorkoutService
             .OrderBy(w => w.WorkoutDate)
             .ToListAsync();
     }
+
+    /// <inheritdoc />
+    public async Task<List<Workout>> GetAllAsync(string userId)
+    {
+        return await _db.Workouts
+            .AsNoTracking()
+            .Where(w => w.UserId == userId)
+            .OrderBy(w => w.WorkoutDate)
+            .ThenBy(w => w.CreatedAt)
+            .ToListAsync();
+    }
 }

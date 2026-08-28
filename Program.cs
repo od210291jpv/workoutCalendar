@@ -11,6 +11,7 @@ builder.Services.AddControllersWithViews();
 
 // ---- Application Services ----
 builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 // ---- Entity Framework Core + SQLite ----
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

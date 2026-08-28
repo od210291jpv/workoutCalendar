@@ -14,4 +14,5 @@ public interface IWorkoutService
     Task<Workout?> GetByIdAsync(int id, string userId);
     Task<List<Workout>> GetByDateRangeAsync(string userId, DateTime startDate, DateTime endDate);
     Task<List<Workout>> GetByMonthAsync(string userId, int year, int month);
+    Task<List<Workout>> GetAllAsync(string userId);
 }
