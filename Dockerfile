@@ -20,7 +20,7 @@ WORKDIR /app
 
 # Ensure we listen on port 80 or 8080 depending on the environment
 EXPOSE 8080
-ENV ASPNETCORE_URLS=http+:8080
+ENV ASPNETCORE_URLS="http://+:8080"
 
 # Create a volume mount point for the database
 VOLUME /data
