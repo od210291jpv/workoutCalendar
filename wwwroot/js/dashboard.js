@@ -100,28 +100,98 @@
         renderMonthlyTrendChart(data.monthlyTrend);
         renderRecentWorkouts(data.recentWorkouts);
         renderAchievements(data.achievements);
+        renderRecommendations(data.recommendations);
+        loadAndRenderWeightDynamics();
+    }
+    
+    async function loadAndRenderWeightDynamics() {
+        try {
+            const res = await fetch('/BodyWeight/ChartData');
+            if (!res.ok) return;
+            const data = await res.json();
+            renderWeightDynamicsChart(data);
+        } catch (e) {
+            console.error('Failed to load weight dynamics for dashboard', e);
+        }
     }
 
     // ── Summary cards ──
     function renderSummary(s) {
         document.getElementById("sumWorkouts").textContent  = s.totalWorkouts;
         document.getElementById("sumDistance").textContent   = s.totalDistanceKm.toFixed(1);
-        document.getElementById("sumCalories").textContent   = s.totalCalories.toLocaleString();
-        document.getElementById("sumDuration").textContent   = s.avgDurationMinutes.toFixed(1);
+        document.getElementById("sumCaloriesBurned").textContent   = s.totalCaloriesBurned.toLocaleString();
+        document.getElementById("sumCaloriesGained").textContent   = s.totalCaloriesGained.toLocaleString();
+        const netStr = s.netCalories > 0 ? "+" + s.netCalories : s.netCalories.toString();
+        document.getElementById("sumNetCalories").textContent   = netStr;
+        document.getElementById("sumWeight").textContent   = s.currentWeightKg != null ? s.currentWeightKg.toFixed(1) : "–";
     }
 
     // ── Streak badge ──
     function renderStreak(streak) {
-        if (streak.currentStreak > 0) {
-            $streak.style.display = "flex";
+        if (streak && streak.currentStreak > 0) {
+            $streak.classList.remove("d-none");
             $streakText.textContent =
                 `${streak.currentStreak}-day streak!` +
                 (streak.longestStreak > streak.currentStreak
                     ? `  (Longest: ${streak.longestStreak} days)`
                     : "");
         } else {
-            $streak.style.display = "none";
+            $streak.classList.add("d-none");
         }
+    }
+
+    let chartWeightDynamics = null;
+    function renderWeightDynamicsChart(data) {
+        const ctx = document.getElementById("chartWeightDynamics")?.getContext("2d");
+        if (!ctx) return;
+        if (chartWeightDynamics) chartWeightDynamics.destroy();
+        
+        if (!data || data.length === 0) {
+            // Show placeholder
+            chartWeightDynamics = new Chart(ctx, {
+                type: "line",
+                data: { labels: ["No data"], datasets: [{ data: [] }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            return;
+        }
+
+        chartWeightDynamics = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: data.map(d => d.weight),
+                    borderColor: '#6c757d',
+                    backgroundColor: 'rgba(108, 117, 125, 0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: item => `${item.parsed.y} kg`
+                        }
+                    }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Date' } },
+                    y: { 
+                        title: { display: true, text: 'Weight (kg)' },
+                        min: Math.floor(Math.min(...data.map(d => d.weight)) - 2),
+                        max: Math.ceil(Math.max(...data.map(d => d.weight)) + 2)
+                    }
+                }
+            }
+        });
     }
 
     // ── Daily calories line chart ──
@@ -130,22 +200,35 @@
         if (chartDailyCalories) chartDailyCalories.destroy();
 
         const labels = dailyStats.map(d => d.day);
-        const values = dailyStats.map(d => d.calories);
+        const burnedValues = dailyStats.map(d => d.caloriesBurned);
+        const gainedValues = dailyStats.map(d => d.caloriesGained);
 
         chartDailyCalories = new Chart(ctx, {
             type: "line",
             data: {
                 labels,
-                datasets: [{
-                    label: "Calories",
-                    data: values,
-                    borderColor: "#dc3545",
-                    backgroundColor: "rgba(220,53,69,0.12)",
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 3,
-                    pointHoverRadius: 6
-                }]
+                datasets: [
+                    {
+                        label: "Burned",
+                        data: burnedValues,
+                        borderColor: "#dc3545",
+                        backgroundColor: "rgba(220,53,69,0.12)",
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: "Gained",
+                        data: gainedValues,
+                        borderColor: "#ffc107",
+                        backgroundColor: "rgba(255,193,7,0.12)",
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 6
+                    }
+                ]
             },
             options: {
                 responsive: true,
@@ -310,6 +393,29 @@
                     <div class="small text-muted">${a.description}</div>
                 </div>
                 <span class="ms-auto">${a.unlocked ? "✅" : "🔒"}</span>
+            </div>`;
+        }).join("");
+    }
+
+    // ── Recommendations ──
+    function renderRecommendations(recs) {
+        const container = document.getElementById("recommendationsContainer");
+        if (!recs || recs.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted py-3">No recommendations right now.</div>';
+            return;
+        }
+
+        container.innerHTML = recs.map(r => {
+            let icon = "💡";
+            let colorCls = "text-info";
+            if (r.type === "success") { icon = "✅"; colorCls = "text-success"; }
+            else if (r.type === "warning") { icon = "⚠️"; colorCls = "text-warning"; }
+            
+            return `<div class="d-flex align-items-start gap-3 py-2 border-bottom">
+                <span class="fs-4">${icon}</span>
+                <div class="${colorCls} fw-medium align-self-center mb-0" style="font-size: 0.95rem;">
+                    ${r.message}
+                </div>
             </div>`;
         }).join("");
     }

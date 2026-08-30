@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WorkoutCalendar.DTOs.Workout;
 using WorkoutCalendar.Models.Enums;
+using Microsoft.EntityFrameworkCore;
 using WorkoutCalendar.Services;
 
 namespace WorkoutCalendar.Controllers;
@@ -172,18 +173,16 @@ public class WorkoutController : Controller
     //  CalendarData – JSON for FullCalendar
     // ──────────────────────────────────────────────
     [HttpGet]
-    public async Task<IActionResult> CalendarData(int year, int month)
+    public async Task<IActionResult> CalendarData(int year, int month, [FromServices] Data.AppDbContext db)
     {
         var userId = CurrentUserId;
         var workouts = await _workoutService.GetByMonthAsync(userId, year, month);
 
-        var events = workouts.Select(w => new
+        var events = workouts.Select(w => (object)new
         {
-            id = w.Id.ToString(),
+            id = "w_" + w.Id.ToString(),
             title = $"{w.WorkoutType}{(w.DistanceKm.HasValue ? $" – {w.DistanceKm.Value:F1} km" : "")}",
             start = w.WorkoutDate.ToString("yyyy-MM-dd"),
-            // FullCalendar v6: 'end' is exclusive for all-day events.
-            // Omitting it makes the event a single-day event (correct behavior).
             allDay = true,
             color = GetWorkoutColor(w.WorkoutType),
             url = Url.Action(nameof(Details), new { id = w.Id }),
@@ -196,6 +195,47 @@ public class WorkoutController : Controller
                 notes = w.Notes
             }
         }).ToList();
+
+        var start = new DateTime(year, month, 1);
+        var end = start.AddMonths(1).AddDays(-1);
+
+        var foodByDate = await db.FoodEntries
+            .Where(f => f.UserId == userId && f.Date >= start && f.Date <= end)
+            .GroupBy(f => f.Date)
+            .Select(g => new { Date = g.Key, TotalCalories = g.Sum(f => f.Calories) })
+            .ToListAsync();
+
+        foreach (var food in foodByDate)
+        {
+            events.Add(new
+            {
+                id = "f_" + food.Date.ToString("yyyyMMdd"),
+                title = $"🍔 Food: {food.TotalCalories} kcal",
+                start = food.Date.ToString("yyyy-MM-dd"),
+                allDay = true,
+                color = "#8b4513", // brown
+                url = Url.Action("Details", "Food", new { date = food.Date.ToString("yyyy-MM-dd") }),
+                extendedProps = new { type = "Food", caloriesGained = food.TotalCalories }
+            });
+        }
+
+        var weightsByDate = await db.BodyWeightEntries
+            .Where(w => w.UserId == userId && w.Date >= start && w.Date <= end)
+            .ToListAsync();
+
+        foreach (var weight in weightsByDate)
+        {
+            events.Add(new
+            {
+                id = "wt_" + weight.Id.ToString(),
+                title = $"⚖️ {weight.WeightKg} kg",
+                start = weight.Date.ToString("yyyy-MM-dd"),
+                allDay = true,
+                color = "#6c757d", // secondary gray
+                url = Url.Action("Details", "BodyWeight", new { id = weight.Id }),
+                extendedProps = new { type = "Weight", weightKg = weight.WeightKg }
+            });
+        }
 
         return Json(events);
     }

@@ -1,0 +1,32 @@
+@model WorkoutCalendar.Models.BodyWeightEntry
+
+@{
+    ViewData["Title"] = "Weight Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">⚖️ Weight Details</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Weight Log
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <h5 class="card-title text-muted mb-4">Recorded on @Model.Date.ToLongDateString()</h5>
+        
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="display-4 fw-bold text-dark">@Model.WeightKg <span class="fs-4 text-muted">kg</span></div>
+        </div>
+
+        <hr />
+
+        <div class="d-flex gap-2">
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this entry?');">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Delete Entry
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

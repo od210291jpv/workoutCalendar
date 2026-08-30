@@ -14,5 +14,6 @@ public interface IDashboardService
     Task<List<RecentWorkoutDto>> GetRecentWorkoutsAsync(string userId, int count = 5);
     Task<List<MonthlyTrendDto>> GetMonthlyTrendAsync(string userId, int year);
     Task<List<AchievementDto>> GetAchievementsAsync(string userId);
+    Task<List<RecommendationDto>> GetRecommendationsAsync(string userId);
     Task<ChartDataDto> GetChartDataAsync(string userId, int year, int month);
 }

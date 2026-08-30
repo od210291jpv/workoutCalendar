@@ -42,12 +42,26 @@ public class DashboardService : IDashboardService
         var totalDuration = workouts.Where(w => w.DurationMinutes.HasValue).Sum(w => w.DurationMinutes!.Value);
         var durationCount = workouts.Count(w => w.DurationMinutes.HasValue);
 
+        var food = await _db.FoodEntries
+            .AsNoTracking()
+            .Where(f => f.UserId == userId && f.Date >= start && f.Date <= end)
+            .SumAsync(f => f.Calories);
+
+        var latestWeight = await _db.BodyWeightEntries
+            .AsNoTracking()
+            .Where(w => w.UserId == userId)
+            .OrderByDescending(w => w.Date)
+            .Select(w => (double?)w.WeightKg)
+            .FirstOrDefaultAsync();
+
         return new DashboardSummaryDto
         {
             TotalWorkouts = workouts.Count,
             TotalDistanceKm = Math.Round(workouts.Sum(w => w.DistanceKm ?? 0), 1),
-            TotalCalories = workouts.Sum(w => w.CaloriesBurned ?? 0),
-            AvgDurationMinutes = durationCount > 0 ? Math.Round((double)totalDuration / durationCount, 1) : 0
+            TotalCaloriesBurned = workouts.Sum(w => w.CaloriesBurned ?? 0),
+            TotalCaloriesGained = food,
+            AvgDurationMinutes = durationCount > 0 ? Math.Round((double)totalDuration / durationCount, 1) : 0,
+            CurrentWeightKg = latestWeight
         };
     }
 
@@ -73,16 +87,33 @@ public class DashboardService : IDashboardService
             })
             .ToListAsync();
 
+        var food = await _db.FoodEntries
+            .AsNoTracking()
+            .Where(f => f.UserId == userId && f.Date >= start && f.Date <= end)
+            .Select(f => new { f.Date, f.Calories })
+            .ToListAsync();
+
+        var weights = await _db.BodyWeightEntries
+            .AsNoTracking()
+            .Where(w => w.UserId == userId && w.Date >= start && w.Date <= end)
+            .Select(w => new { w.Date, w.WeightKg })
+            .ToListAsync();
+
         var result = new List<DailyStatDto>(daysInMonth);
         for (int day = 1; day <= daysInMonth; day++)
         {
             var dayWorkouts = workouts.Where(w => w.WorkoutDate.Day == day).ToList();
+            var dayFood = food.Where(f => f.Date.Day == day).Sum(f => f.Calories);
+            var dayWeight = weights.Where(w => w.Date.Day == day).OrderByDescending(w => w.Date).Select(w => (double?)w.WeightKg).FirstOrDefault();
+
             result.Add(new DailyStatDto
             {
                 Day = day,
-                Calories = dayWorkouts.Sum(w => w.CaloriesBurned ?? 0),
+                CaloriesBurned = dayWorkouts.Sum(w => w.CaloriesBurned ?? 0),
+                CaloriesGained = dayFood,
                 DistanceKm = Math.Round(dayWorkouts.Sum(w => w.DistanceKm ?? 0), 1),
-                WorkoutCount = dayWorkouts.Count
+                WorkoutCount = dayWorkouts.Count,
+                WeightKg = dayWeight
             });
         }
 
@@ -314,6 +345,83 @@ public class DashboardService : IDashboardService
     }
 
     // ──────────────────────────────────────────────
+    //  Recommendations
+    // ──────────────────────────────────────────────
+    public async Task<List<RecommendationDto>> GetRecommendationsAsync(string userId)
+    {
+        var recs = new List<RecommendationDto>();
+        var user = await _db.Users.FindAsync(userId);
+        if (user == null) return recs;
+
+        var start = DateTime.Today.AddDays(-7);
+        var end = DateTime.Today;
+
+        var recentWorkouts = await _db.Workouts.AsNoTracking().Where(w => w.UserId == userId && w.WorkoutDate >= start).ToListAsync();
+        var recentFood = await _db.FoodEntries.AsNoTracking().Where(f => f.UserId == userId && f.Date >= start).ToListAsync();
+        var recentWeight = await _db.BodyWeightEntries.AsNoTracking().Where(w => w.UserId == userId).OrderByDescending(w => w.Date).FirstOrDefaultAsync();
+
+        var totalBurned = recentWorkouts.Sum(w => w.CaloriesBurned ?? 0);
+        var totalGained = recentFood.Sum(f => f.Calories);
+        var net = totalGained - totalBurned;
+
+        // General recommendations based on workouts
+        if (recentWorkouts.Count == 0)
+        {
+            recs.Add(new RecommendationDto { Type = "warning", Message = "You haven't logged any workouts in the last 7 days. Time to get moving!" });
+        }
+        else if (recentWorkouts.Count >= 4)
+        {
+            recs.Add(new RecommendationDto { Type = "success", Message = "Great job! You are working out consistently." });
+        }
+
+        // Goal specific logic
+        if (user.Goal == UserGoal.WeightLoss)
+        {
+            if (net > 0)
+            {
+                recs.Add(new RecommendationDto { Type = "warning", Message = $"You are in a calorie surplus (+{net} kcal) for the last 7 days. Try to reduce intake or increase cardio to meet your weight loss goal." });
+            }
+            else
+            {
+                recs.Add(new RecommendationDto { Type = "success", Message = $"You are in a calorie deficit ({net} kcal). Keep it up for steady weight loss!" });
+            }
+        }
+        else if (user.Goal == UserGoal.MuscleGain)
+        {
+            if (net < 0)
+            {
+                recs.Add(new RecommendationDto { Type = "info", Message = $"You are in a calorie deficit ({net} kcal). You might need a slight surplus to optimize muscle gain." });
+            }
+            var gymWorkouts = recentWorkouts.Count(w => w.WorkoutType == WorkoutType.Gym);
+            if (gymWorkouts < 2)
+            {
+                recs.Add(new RecommendationDto { Type = "info", Message = "Aim for at least 2 strength/gym sessions a week to maximize muscle gain." });
+            }
+        }
+
+        // Weight tracking
+        if (recentWeight == null)
+        {
+            recs.Add(new RecommendationDto { Type = "info", Message = "Consider logging your body weight to track progress." });
+        }
+        else if (user.TargetWeightKg.HasValue)
+        {
+            var diff = Math.Abs(recentWeight.WeightKg - user.TargetWeightKg.Value);
+            if (diff <= 0.5)
+            {
+                recs.Add(new RecommendationDto { Type = "success", Message = $"You are very close to your target weight of {user.TargetWeightKg.Value}kg!" });
+            }
+        }
+
+        if (recs.Count == 0)
+        {
+            recs.Add(new RecommendationDto { Type = "info", Message = "Keep logging your food and workouts to get personalized insights." });
+        }
+
+        return recs;
+    }
+
+    // ──────────────────────────────────────────────
     //  Combined chart data
     // ──────────────────────────────────────────────
     public async Task<ChartDataDto> GetChartDataAsync(string userId, int year, int month)
@@ -325,8 +433,9 @@ public class DashboardService : IDashboardService
         var tRecent   = GetRecentWorkoutsAsync(userId, 5);
         var tTrend    = GetMonthlyTrendAsync(userId, year);
         var tAchieve  = GetAchievementsAsync(userId);
+        var tRecs     = GetRecommendationsAsync(userId);
 
-        await Task.WhenAll(tSummary, tDaily, tStreak, tTypes, tRecent, tTrend, tAchieve);
+        await Task.WhenAll(tSummary, tDaily, tStreak, tTypes, tRecent, tTrend, tAchieve, tRecs);
 
         return new ChartDataDto
         {
@@ -336,7 +445,8 @@ public class DashboardService : IDashboardService
             TypeBreakdown = tTypes.Result,
             RecentWorkouts = tRecent.Result,
             MonthlyTrend = tTrend.Result,
-            Achievements = tAchieve.Result
+            Achievements = tAchieve.Result,
+            Recommendations = tRecs.Result
         };
     }
 }

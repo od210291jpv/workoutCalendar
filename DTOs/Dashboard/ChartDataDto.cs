@@ -12,4 +12,5 @@ public class ChartDataDto
     public StreakDto Streak { get; set; } = new();
     public List<RecentWorkoutDto> RecentWorkouts { get; set; } = new();
     public List<AchievementDto> Achievements { get; set; } = new();
+    public List<RecommendationDto> Recommendations { get; set; } = new();
 }

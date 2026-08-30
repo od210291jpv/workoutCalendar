@@ -5,13 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewData["Title"] != null ? ViewData["Title"] + " – Workout Calendar" : "Workout Calendar")</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-3">
+<body class="bg-light-premium">
+    <header class="sticky-top z-3">
+        <nav class="navbar navbar-expand-sm navbar-light premium-navbar mb-4 shadow-sm">
             <div class="container">
                 <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">
                     <span class="me-1">🏋️</span>Workout Calendar
@@ -23,11 +29,13 @@
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Workout" asp-action="Index">Workouts</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Food" asp-action="Index">Food</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="BodyWeight" asp-action="Index">Weight</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
                     </ul>
                     <ul class="navbar-nav align-items-center gap-2">
                         <li class="nav-item">
-                            <button id="themeToggle" class="btn btn-sm btn-outline-light" aria-label="Toggle dark mode">🌙</button>
+                            <button id="themeToggle" class="btn btn-sm btn-outline-secondary me-2 rounded-pill px-3" aria-label="Toggle dark mode">🌙</button>
                         </li>
                         <partial name="_LoginPartial" />
                     </ul>

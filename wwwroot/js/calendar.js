@@ -18,6 +18,14 @@
     // ── Build a rich tooltip string for an event ──
     function buildTooltip(event) {
         const ext = event.extendedProps || {};
+        
+        if (ext.type === 'Food') {
+            return `🍔 Food: ${ext.caloriesGained} kcal`;
+        }
+        if (ext.type === 'Weight') {
+            return `⚖️ Weight: ${ext.weightKg} kg`;
+        }
+        
         const meta = TYPE_META[ext.type] || TYPE_META.Other;
         const parts = [`${meta.emoji} ${meta.label}`];
 

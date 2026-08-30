@@ -15,6 +15,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Workout> Workouts => Set<Workout>();
+    public DbSet<FoodEntry> FoodEntries => Set<FoodEntry>();
+    public DbSet<BodyWeightEntry> BodyWeightEntries => Set<BodyWeightEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -48,6 +50,22 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                   .WithMany()
                   .HasForeignKey(w => w.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ---- FoodEntries configuration ----
+        builder.Entity<FoodEntry>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.UserId, e.Date }).HasDatabaseName("IX_FoodEntries_UserId_Date");
+            entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ---- BodyWeightEntries configuration ----
+        builder.Entity<BodyWeightEntry>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.UserId, e.Date }).HasDatabaseName("IX_BodyWeightEntries_UserId_Date");
+            entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ---- ApplicationUser configuration ----

@@ -6,7 +6,9 @@ namespace WorkoutCalendar.DTOs.Dashboard;
 public class DailyStatDto
 {
     public int Day { get; set; }
-    public int Calories { get; set; }
+    public int CaloriesBurned { get; set; }
+    public int CaloriesGained { get; set; }
     public double DistanceKm { get; set; }
     public int WorkoutCount { get; set; }
+    public double? WeightKg { get; set; }
 }

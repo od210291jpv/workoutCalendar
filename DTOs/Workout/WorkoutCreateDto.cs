@@ -10,7 +10,8 @@ public class WorkoutCreateDto
 {
     [Required(ErrorMessage = "Date is required.")]
     [Display(Name = "Date")]
-    public DateTime WorkoutDate { get; set; }
+    [WorkoutCalendar.Attributes.PastOrToday]
+    public DateTime WorkoutDate { get; set; } = DateTime.Today;
 
     [Required(ErrorMessage = "Type is required.")]
     [Display(Name = "Type")]
