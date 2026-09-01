@@ -15,8 +15,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Workout> Workouts => Set<Workout>();
-    public DbSet<FoodEntry> FoodEntries => Set<FoodEntry>();
-    public DbSet<BodyWeightEntry> BodyWeightEntries => Set<BodyWeightEntry>();
+    public DbSet<FoodEntry> FoodEntries { get; set; }
+    public DbSet<BodyWeightEntry> BodyWeightEntries { get; set; }
+    public DbSet<BodyDimensionEntry> BodyDimensionEntries { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

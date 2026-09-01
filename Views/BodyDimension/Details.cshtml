@@ -1,0 +1,43 @@
+@model WorkoutCalendar.Models.BodyDimensionEntry
+
+@{
+    ViewData["Title"] = "Dimensions Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">📏 Dimensions Details</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Log
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <h5 class="card-title text-muted mb-4">Recorded on @Model.Date.ToLongDateString()</h5>
+        
+        <div class="row g-4 mb-4 text-center">
+            <div class="col-4">
+                <div class="text-muted text-uppercase fw-bold small">Chest</div>
+                <div class="display-6 fw-bold text-primary">@(Model.ChestCm.HasValue ? Model.ChestCm.Value.ToString() : "–") <span class="fs-5 text-muted">cm</span></div>
+            </div>
+            <div class="col-4">
+                <div class="text-muted text-uppercase fw-bold small">Waist</div>
+                <div class="display-6 fw-bold text-success">@(Model.WaistCm.HasValue ? Model.WaistCm.Value.ToString() : "–") <span class="fs-5 text-muted">cm</span></div>
+            </div>
+            <div class="col-4">
+                <div class="text-muted text-uppercase fw-bold small">Hips</div>
+                <div class="display-6 fw-bold text-info">@(Model.HipsCm.HasValue ? Model.HipsCm.Value.ToString() : "–") <span class="fs-5 text-muted">cm</span></div>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="d-flex gap-2 mt-4">
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this entry?');">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Delete Entry
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

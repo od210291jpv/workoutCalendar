@@ -80,7 +80,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold text-uppercase">Date</label>
-                        <input type="date" name="Date" class="form-control form-control-lg" value="@DateTime.Today.ToString("yyyy-MM-dd")" required max="2026-08-30" />
+                        <input type="date" name="Date" class="form-control form-control-lg" value="@DateTime.Today.ToString("yyyy-MM-dd")" required max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold text-uppercase">Weight</label>

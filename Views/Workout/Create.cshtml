@@ -18,7 +18,7 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label asp-for="WorkoutDate" class="form-label"></label>
-                            <input asp-for="WorkoutDate" type="date" class="form-control" max="2026-08-30" />
+                            <input asp-for="WorkoutDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                             <span asp-validation-for="WorkoutDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">

@@ -102,6 +102,7 @@
         renderAchievements(data.achievements);
         renderRecommendations(data.recommendations);
         loadAndRenderWeightDynamics();
+        loadAndRenderDimensions();
     }
     
     async function loadAndRenderWeightDynamics() {
@@ -189,6 +190,85 @@
                         min: Math.floor(Math.min(...data.map(d => d.weight)) - 2),
                         max: Math.ceil(Math.max(...data.map(d => d.weight)) + 2)
                     }
+                }
+            }
+        });
+    }
+
+    async function loadAndRenderDimensions() {
+        try {
+            const res = await fetch('/BodyDimension/ChartData');
+            if (!res.ok) return;
+            const data = await res.json();
+            renderBodyDimensionsChart(data);
+        } catch (e) {
+            console.error('Failed to load dimensions for dashboard', e);
+        }
+    }
+
+    let chartBodyDimensions = null;
+    function renderBodyDimensionsChart(data) {
+        const ctx = document.getElementById("chartBodyDimensions")?.getContext("2d");
+        if (!ctx) return;
+        if (chartBodyDimensions) chartBodyDimensions.destroy();
+        
+        if (!data || data.length === 0) {
+            // Show placeholder
+            chartBodyDimensions = new Chart(ctx, {
+                type: "line",
+                data: { labels: ["No data"], datasets: [{ data: [] }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            return;
+        }
+
+        chartBodyDimensions = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [
+                    {
+                        label: 'Chest (cm)',
+                        data: data.map(d => d.chest),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
+                        spanGaps: true
+                    },
+                    {
+                        label: 'Waist (cm)',
+                        data: data.map(d => d.waist),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
+                        spanGaps: true
+                    },
+                    {
+                        label: 'Hips (cm)',
+                        data: data.map(d => d.hips),
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
+                        spanGaps: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: { label: item => `${item.dataset.label}: ${item.parsed.y} cm` }
+                    }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Date' } },
+                    y: { title: { display: true, text: 'Centimeters (cm)' } }
                 }
             }
         });

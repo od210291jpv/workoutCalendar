@@ -237,6 +237,24 @@ public class WorkoutController : Controller
             });
         }
 
+        var dimensionsByDate = await db.BodyDimensionEntries
+            .Where(d => d.UserId == userId && d.Date >= start && d.Date <= end)
+            .ToListAsync();
+
+        foreach (var dim in dimensionsByDate)
+        {
+            events.Add(new
+            {
+                id = "dim_" + dim.Id.ToString(),
+                title = $"📏 Dimensions",
+                start = dim.Date.ToString("yyyy-MM-dd"),
+                allDay = true,
+                color = "#0284c7", // light blue
+                url = Url.Action("Details", "BodyDimension", new { id = dim.Id }),
+                extendedProps = new { type = "Dimensions" }
+            });
+        }
+
         return Json(events);
     }
 
