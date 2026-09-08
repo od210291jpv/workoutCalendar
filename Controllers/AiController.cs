@@ -44,36 +44,87 @@ public class AiController : ControllerBase
         }
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _aiResults = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _aiErrors = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _aiRunning = new();
+
     [HttpPost("analyze")]
-    public async Task<IActionResult> Analyze([FromBody] AiAnalyzeRequest request)
+    public IActionResult Analyze([FromBody] AiAnalyzeRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.HostIp) || string.IsNullOrWhiteSpace(request.Prompt))
             return BadRequest("HostIp and Prompt are required.");
 
-        var url = request.HostIp;
-        if (!url.StartsWith("http")) url = "http://" + url;
-        url = url.TrimEnd('/') + $"/message?model={Uri.EscapeDataString(request.Model ?? "")}&message={Uri.EscapeDataString(request.Prompt)}";
+        var taskId = Guid.NewGuid().ToString();
+        _aiRunning[taskId] = true;
 
-        try
+        _ = Task.Run(async () =>
         {
-            var client = _httpClientFactory.CreateClient("AiClient");
-            client.Timeout = TimeSpan.FromMinutes(10);
-            
-            // Send empty POST body since the params are in the query string
-            var response = await client.PostAsync(url, new StringContent(""));
-            
-            if (!response.IsSuccessStatusCode)
+            try
             {
-                return StatusCode((int)response.StatusCode, await response.Content.ReadAsStringAsync());
-            }
+                var url = request.HostIp;
+                if (!url.StartsWith("http")) url = "http://" + url;
+                
+                // Keep query string for compatibility, but also send JSON body to prevent URI Too Long issues
+                url = url.TrimEnd('/') + $"/message?model={Uri.EscapeDataString(request.Model ?? "")}&message={Uri.EscapeDataString(request.Prompt)}";
 
-            var content = await response.Content.ReadAsStringAsync();
-            return Content(content, "text/plain");
-        }
-        catch (Exception ex)
+                var client = _httpClientFactory.CreateClient("AiClient");
+                client.Timeout = TimeSpan.FromMinutes(10);
+                
+                var payload = new {
+                    model = request.Model,
+                    message = request.Prompt,
+                    prompt = request.Prompt
+                };
+                var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
+
+                var response = await client.PostAsync(url, jsonContent);
+                var content = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _aiErrors[taskId] = $"Error {response.StatusCode}: {content}";
+                }
+                else if (string.IsNullOrWhiteSpace(content))
+                {
+                    _aiErrors[taskId] = "The AI server returned an empty response (HTTP 200 with no content).";
+                }
+                else
+                {
+                    _aiResults[taskId] = content;
+                }
+            }
+            catch (Exception ex)
+            {
+                _aiErrors[taskId] = ex.Message;
+            }
+            finally
+            {
+                _aiRunning[taskId] = false;
+            }
+        });
+
+        return Ok(new { taskId });
+    }
+
+    [HttpGet("analyze/{taskId}")]
+    public IActionResult GetAnalyzeStatus(string taskId)
+    {
+        if (_aiRunning.TryGetValue(taskId, out bool isRunning) && isRunning)
         {
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(202, new { status = "processing" });
         }
+
+        if (_aiErrors.TryRemove(taskId, out string error))
+        {
+            return StatusCode(500, new { error });
+        }
+
+        if (_aiResults.TryRemove(taskId, out string result))
+        {
+            return Content(result, "text/plain");
+        }
+
+        return NotFound(new { error = "Task not found or expired." });
     }
 }
 

@@ -580,14 +580,51 @@ ${dims.slice(-3).map(d => `${d.date}: Chest ${d.chest}cm, Waist ${d.waist}cm, Hi
                 }),
                 signal: controller.signal
             });
-            clearTimeout(timeoutId);
 
             if (!response.ok) {
-                throw new Error('Failed to get AI response');
+                throw new Error('Failed to start AI task');
             }
 
-            const text = await response.text();
+            const data = await response.json();
+            const taskId = data.taskId;
+
+            // Poll for result
+            let text = null;
+            while (true) {
+                await new Promise(r => setTimeout(r, 2000)); // wait 2s
+                
+                const statusRes = await fetch(`/api/ai/analyze/${taskId}`, { signal: controller.signal });
+                
+                if (statusRes.status === 202) {
+                    continue; // still processing
+                }
+                
+                if (!statusRes.ok) {
+                    const errData = await statusRes.json().catch(() => ({}));
+                    throw new Error(errData.error || `HTTP ${statusRes.status}`);
+                }
+
+                text = await statusRes.text();
+                break;
+            }
+
+            clearTimeout(timeoutId);
             
+            if (!text || text.trim() === '') {
+                throw new Error("The AI server returned an empty response. It might be dropping large prompts via query string.");
+            }
+
+            // If the server returned JSON instead of plain text, extract the message
+            try {
+                const jsonObj = JSON.parse(text);
+                if (jsonObj && typeof jsonObj === 'object') {
+                    // Try common response fields
+                    text = jsonObj.message || jsonObj.response || jsonObj.text || jsonObj.content || text;
+                }
+            } catch (e) {
+                // Not JSON, ignore
+            }
+
             // Basic markdown to html
             rawAiResultHtml = text
                 .replace(/^### (.*$)/gim, '<h4>$1</h4>')
@@ -605,7 +642,8 @@ ${dims.slice(-3).map(d => `${d.date}: Chest ${d.chest}cm, Waist ${d.waist}cm, Hi
         } catch (error) {
             document.getElementById('aiLoading').classList.add('d-none');
             document.getElementById('aiResult').classList.remove('d-none');
-            document.getElementById('aiResult').innerHTML = `<div class="alert alert-danger">Error contacting AI coach: ${error.message}</div>`;
+            document.getElementById('aiModalFooter').classList.remove('d-none'); // Show footer so user can close modal easily
+            document.getElementById('aiResult').innerHTML = `<div class="alert alert-danger">Ошибка: ${error.message}</div>`;
         }
     });
 
