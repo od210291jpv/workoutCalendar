@@ -514,10 +514,10 @@
         document.getElementById('aiModalFooter').classList.add('d-none');
         document.getElementById('aiResult').innerHTML = '';
 
-        if (!window.aiConfig || !window.aiConfig.hostIp || !window.aiConfig.model) {
+        if (!window.aiConfig || !window.aiConfig.model) {
             document.getElementById('aiLoading').classList.add('d-none');
             document.getElementById('aiResult').classList.remove('d-none');
-            document.getElementById('aiResult').innerHTML = '<div class="alert alert-danger">AI Host IP or Model is not configured. Please go to your Profile settings to configure them.</div>';
+            document.getElementById('aiResult').innerHTML = '<div class="alert alert-danger">AI Model is not configured. Please go to your Profile settings to configure it.</div>';
             return;
         }
 
@@ -574,7 +574,6 @@ ${dims.slice(-3).map(d => `${d.date}: Chest ${d.chest}cm, Waist ${d.waist}cm, Hi
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    hostIp: window.aiConfig.hostIp,
                     model: window.aiConfig.model,
                     prompt: prompt
                 }),

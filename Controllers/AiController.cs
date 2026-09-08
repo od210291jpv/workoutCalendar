@@ -16,13 +16,9 @@ public class AiController : ControllerBase
     }
 
     [HttpGet("models")]
-    public async Task<IActionResult> GetModels([FromQuery] string hostIp)
+    public async Task<IActionResult> GetModels()
     {
-        if (string.IsNullOrWhiteSpace(hostIp)) return BadRequest("Host IP is required.");
-
-        var url = hostIp;
-        if (!url.StartsWith("http")) url = "http://" + url;
-        url = url.TrimEnd('/') + "/models";
+        var url = "http://192.168.88.68:8080/models";
 
         try
         {
@@ -51,8 +47,8 @@ public class AiController : ControllerBase
     [HttpPost("analyze")]
     public IActionResult Analyze([FromBody] AiAnalyzeRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.HostIp) || string.IsNullOrWhiteSpace(request.Prompt))
-            return BadRequest("HostIp and Prompt are required.");
+        if (string.IsNullOrWhiteSpace(request.Prompt))
+            return BadRequest("Prompt is required.");
 
         var taskId = Guid.NewGuid().ToString();
         _aiRunning[taskId] = true;
@@ -61,8 +57,7 @@ public class AiController : ControllerBase
         {
             try
             {
-                var url = request.HostIp;
-                if (!url.StartsWith("http")) url = "http://" + url;
+                var url = "http://192.168.88.68:8080";
                 
                 // Keep query string for compatibility, but also send JSON body to prevent URI Too Long issues
                 url = url.TrimEnd('/') + $"/message?model={Uri.EscapeDataString(request.Model ?? "")}&message={Uri.EscapeDataString(request.Prompt)}";

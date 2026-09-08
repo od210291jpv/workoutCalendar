@@ -1,0 +1,47 @@
+trigger:
+  - main
+
+pool:
+  name: MyPool
+
+variables:
+  imageName: 'workoutcalendar'
+  containerName: 'workoutcalendar_app'
+  hostPort: '8080'
+  containerPort: '8080'
+  volumeName: 'workoutcalendar_data'
+
+steps:
+- task: CmdLine@2
+  displayName: 'Stop and remove old container'
+  continueOnError: true
+  inputs:
+    script: |
+      docker stop $(containerName)
+      docker rm $(containerName)
+
+- task: CmdLine@2
+  displayName: 'Cleanup old image'
+  continueOnError: true
+  inputs:
+    script: |
+      docker rmi $(imageName)
+
+- task: CmdLine@2
+  displayName: 'Build Docker image'
+  inputs:
+    script: |
+      docker build -t $(imageName) .
+
+- task: CmdLine@2
+  displayName: 'Ensure named volume exists'
+  continueOnError: true
+  inputs:
+    script: |
+      docker volume create $(volumeName)
+
+- task: CmdLine@2
+  displayName: 'Run Docker container'
+  inputs:
+    script: |
+      docker run -d --name $(containerName) -p $(hostPort):$(containerPort) -v $(volumeName):/data --restart unless-stopped $(imageName)

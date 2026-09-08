@@ -31,13 +31,7 @@
                         <span asp-validation-for="TargetWeightKg" class="text-danger"></span>
                     </div>
 
-                    <h4 class="mt-4 mb-3">🤖 Настройки ИИ Тренера</h4>
-
-                    <div class="mb-3">
-                        <label asp-for="AiHostIp" class="form-label fw-semibold">IP-адрес хоста ИИ</label>
-                        <input asp-for="AiHostIp" id="aiHostIp" class="form-control" placeholder="напр. 192.168.88.68:8080" />
-                        <span asp-validation-for="AiHostIp" class="text-danger"></span>
-                    </div>
+                    <h4 class="mt-4 mb-3">Настройки ИИ Тренера</h4>
 
                     <div class="mb-3">
                         <label asp-for="AiModel" class="form-label fw-semibold">Модель ИИ</label>
@@ -67,22 +61,14 @@
     <partial name="_ValidationScriptsPartial" />
     <script>
         document.getElementById('btnFetchModels').addEventListener('click', async function () {
-            const hostIp = document.getElementById('aiHostIp').value;
             const statusDiv = document.getElementById('fetchModelsStatus');
             const modelSelect = document.getElementById('aiModel');
-
-            if (!hostIp) {
-                statusDiv.textContent = 'Please enter an AI Host IP first.';
-                statusDiv.className = 'form-text mt-1 text-danger';
-                return;
-            }
 
             statusDiv.textContent = 'Fetching models...';
             statusDiv.className = 'form-text mt-1 text-info';
 
             try {
-                const encodedHostIp = encodeURIComponent(hostIp);
-                const url = `/api/ai/models?hostIp=${encodedHostIp}`;
+                const url = `/api/ai/models`;
 
                 const response = await fetch(url);
                 if (!response.ok) {

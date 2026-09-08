@@ -30,7 +30,6 @@ public class DashboardController : Controller
         var user = await _userManager.GetUserAsync(User);
         if (user != null)
         {
-            ViewBag.AiHostIp = user.AiHostIp;
             ViewBag.AiModel = user.AiModel;
         }
         return View();
