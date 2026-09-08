@@ -10,7 +10,6 @@ variables:
   hostPort: '8099'
   containerPort: '8080'
   volumeName: 'workoutcalendar_data'
-  connection: 'Data Source=/data/workoutcalendar.db'
 
 steps:
 - task: CmdLine@2
@@ -45,4 +44,4 @@ steps:
   displayName: 'Run Docker container'
   inputs:
     script: |
-      docker run -d --name workoutcalendar_app --restart always -p 8099:8080 -v /var/www/temp:/data -e ConnectionStrings__DefaultConnection=$(connection) workoutcalendar
+      docker run -d --name workoutcalendar_app --restart always -p 8099:8080 -v /var/www/temp:/data -e ConnectionStrings__DefaultConnection="Data Source=/data/workoutcalendar.db" workoutcalendar
