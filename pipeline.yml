@@ -7,7 +7,7 @@ pool:
 variables:
   imageName: 'workoutcalendar'
   containerName: 'workoutcalendar_app'
-  hostPort: '8080'
+  hostPort: '8099'
   containerPort: '8080'
   volumeName: 'workoutcalendar_data'
 
