@@ -618,8 +618,17 @@ ${dims.slice(-3).map(d => `${d.date}: Chest ${d.chest}cm, Waist ${d.waist}cm, Hi
             try {
                 const jsonObj = JSON.parse(text);
                 if (jsonObj && typeof jsonObj === 'object') {
-                    // Try common response fields
-                    text = jsonObj.message || jsonObj.response || jsonObj.text || jsonObj.content || text;
+                    // Try common response fields (OpenAI / Ollama / Custom)
+                    if (jsonObj.choices && jsonObj.choices.length > 0) {
+                        const choice = jsonObj.choices[0];
+                        if (choice.message && choice.message.content) {
+                            text = choice.message.content;
+                        } else if (choice.text) {
+                            text = choice.text;
+                        }
+                    } else {
+                        text = jsonObj.message || jsonObj.response || jsonObj.text || jsonObj.content || text;
+                    }
                 }
             } catch (e) {
                 // Not JSON, ignore

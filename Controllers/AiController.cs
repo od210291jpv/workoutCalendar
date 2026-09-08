@@ -73,7 +73,9 @@ public class AiController : ControllerBase
                 var payload = new {
                     model = request.Model,
                     message = request.Prompt,
-                    prompt = request.Prompt
+                    prompt = request.Prompt,
+                    max_tokens = 4096,
+                    temperature = 0.7
                 };
                 var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
 
