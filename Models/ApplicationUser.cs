@@ -19,4 +19,10 @@ public class ApplicationUser : IdentityUser
     public double? TargetWeightKg { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    [Display(Name = "AI Host IP")]
+    public string? AiHostIp { get; set; }
+
+    [Display(Name = "AI Model")]
+    public string? AiModel { get; set; }
 }

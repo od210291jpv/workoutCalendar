@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " – Workout Calendar" : "Workout Calendar")</title>
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " – Календарь Тренировок" : "Календарь Тренировок")</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     
     <!-- Google Fonts: Inter -->
@@ -20,23 +20,23 @@
         <nav class="navbar navbar-expand-sm navbar-light premium-navbar mb-4 shadow-sm">
             <div class="container">
                 <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">
-                    <span class="me-1">🏋️</span>Workout Calendar
+                    <span class="me-1">🏋️</span>Календарь Тренировок
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-label="Переключить навигацию">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Workout" asp-action="Index">Workouts</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Food" asp-action="Index">Food</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="BodyWeight" asp-action="Index">Weight</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="BodyDimension" asp-action="Index">Dimensions</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Главная</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Workout" asp-action="Index">Тренировки</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Food" asp-action="Index">Питание</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="BodyWeight" asp-action="Index">Вес</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="BodyDimension" asp-action="Index">Замеры</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Сводка</a></li>
                     </ul>
                     <ul class="navbar-nav align-items-center gap-2">
                         <li class="nav-item">
-                            <button id="themeToggle" class="btn btn-sm btn-outline-secondary me-2 rounded-pill px-3" aria-label="Toggle dark mode">🌙</button>
+                            <button id="themeToggle" class="btn btn-sm btn-outline-secondary me-2 rounded-pill px-3" aria-label="Переключить тему">🌙</button>
                         </li>
                         <partial name="_LoginPartial" />
                     </ul>
@@ -52,8 +52,8 @@
     </div>
     <footer class="border-top footer text-muted py-3">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-1">
-            <span>&copy; @DateTime.Now.Year – Workout Calendar</span>
-            <span class="small">Built with ASP.NET Core 8 &amp; Bootstrap 5</span>
+            <span>&copy; @DateTime.Now.Year – Календарь Тренировок</span>
+            <span class="small">Создано с ASP.NET Core 8 &amp; Bootstrap 5</span>
         </div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

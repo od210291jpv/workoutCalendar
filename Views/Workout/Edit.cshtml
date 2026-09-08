@@ -1,14 +1,14 @@
 @model WorkoutCalendar.DTOs.Workout.WorkoutUpdateDto
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
-    ViewData["Title"] = "Edit Workout";
+    ViewData["Title"] = "Редактировать тренировку";
 }
 
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-header bg-warning text-dark">
-                <h5 class="mb-0">Edit Workout</h5>
+                <h5 class="mb-0">Редактировать тренировку</h5>
             </div>
             <div class="card-body">
                 <form asp-action="Edit" method="post">
@@ -16,42 +16,42 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="WorkoutDate" class="form-label"></label>
+                            <label asp-for="WorkoutDate" class="form-label">Дата</label>
                             <input asp-for="WorkoutDate" type="date" class="form-control" />
                             <span asp-validation-for="WorkoutDate" class="text-danger"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="WorkoutType" class="form-label"></label>
+                            <label asp-for="WorkoutType" class="form-label">Тип тренировки</label>
                             <select asp-for="WorkoutType" asp-items="Html.GetEnumSelectList<WorkoutCalendar.Models.Enums.WorkoutType>()" class="form-select">
-                                <option value="">Select Workout Type...</option>
+                                <option value="">Выберите тип...</option>
                             </select>
                             <span asp-validation-for="WorkoutType" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="DistanceKm" class="form-label"></label>
+                            <label asp-for="DistanceKm" class="form-label">Дистанция (км)</label>
                             <input asp-for="DistanceKm" type="number" step="0.1" min="0" class="form-control" />
                             <span asp-validation-for="DistanceKm" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="CaloriesBurned" class="form-label"></label>
+                            <label asp-for="CaloriesBurned" class="form-label">Сожжено (ккал)</label>
                             <input asp-for="CaloriesBurned" type="number" min="0" class="form-control" />
                             <span asp-validation-for="CaloriesBurned" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="DurationMinutes" class="form-label"></label>
+                            <label asp-for="DurationMinutes" class="form-label">Длительность (мин)</label>
                             <input asp-for="DurationMinutes" type="number" min="0" class="form-control" />
                             <span asp-validation-for="DurationMinutes" class="text-danger"></span>
                         </div>
                         <div class="col-12">
-                            <label asp-for="Notes" class="form-label"></label>
+                            <label asp-for="Notes" class="form-label">Заметки</label>
                             <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
                             <span asp-validation-for="Notes" class="text-danger"></span>
                         </div>
                     </div>
 
                     <div class="mt-4 d-flex gap-2">
-                        <button type="submit" class="btn btn-warning">Save Changes</button>
-                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning">Сохранить</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
                     </div>
                 </form>
             </div>

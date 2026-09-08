@@ -18,9 +18,10 @@ RUN dotnet publish "WorkoutCalendar.csproj" -c Release -o /app/publish /p:UseApp
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
-# Ensure we listen on port 80 or 8080 depending on the environment
+# Ensure we listen on port 8080 and store DB in /data volume
 EXPOSE 8080
 ENV ASPNETCORE_URLS="http://+:8080"
+ENV ConnectionStrings__DefaultConnection="Data Source=/data/workoutcalendar.db"
 
 # Create a volume mount point for the database
 VOLUME /data

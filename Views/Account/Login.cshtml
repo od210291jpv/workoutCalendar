@@ -1,41 +1,41 @@
 @model WorkoutCalendar.DTOs.Auth.LoginDto
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Вход";
 }
 
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h3 mb-3 text-center">Sign in</h1>
+                <h1 class="h3 mb-3 text-center">Вход</h1>
 
                 <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
+                        <label asp-for="Email" class="form-label">Email</label>
                         <input asp-for="Email" class="form-control" autocomplete="email" />
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
+                        <label asp-for="Password" class="form-label">Пароль</label>
                         <input asp-for="Password" class="form-control" autocomplete="current-password" />
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3 form-check">
                         <input asp-for="RememberMe" class="form-check-input" />
-                        <label asp-for="RememberMe" class="form-check-label"></label>
+                        <label asp-for="RememberMe" class="form-check-label">Запомнить меня</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
                 </form>
 
                 <hr />
                 <p class="text-center mb-0">
-                    Don't have an account?
-                    <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Register</a>
+                    Нет аккаунта?
+                    <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Регистрация</a>
                 </p>
             </div>
         </div>

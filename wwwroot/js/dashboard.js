@@ -18,8 +18,8 @@
     };
 
     const MONTH_NAMES = [
-        "January","February","March","April","May","June",
-        "July","August","September","October","November","December"
+        "Январь","Февраль","Март","Апрель","Май","Июнь",
+        "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
     ];
 
     // ── Chart instances (so we can destroy & re-create) ──
@@ -499,6 +499,145 @@
             </div>`;
         }).join("");
     }
+
+    // ═══════════════════════════════════════════
+    //  AI Fitness Coach
+    // ═══════════════════════════════════════════
+    let rawAiResultHtml = "";
+
+    document.getElementById("btnAiAnalyze")?.addEventListener("click", async () => {
+        const modal = new bootstrap.Modal(document.getElementById('aiModal'));
+        modal.show();
+
+        document.getElementById('aiLoading').classList.remove('d-none');
+        document.getElementById('aiResult').classList.add('d-none');
+        document.getElementById('aiModalFooter').classList.add('d-none');
+        document.getElementById('aiResult').innerHTML = '';
+
+        if (!window.aiConfig || !window.aiConfig.hostIp || !window.aiConfig.model) {
+            document.getElementById('aiLoading').classList.add('d-none');
+            document.getElementById('aiResult').classList.remove('d-none');
+            document.getElementById('aiResult').innerHTML = '<div class="alert alert-danger">AI Host IP or Model is not configured. Please go to your Profile settings to configure them.</div>';
+            return;
+        }
+
+        const year = $year.value;
+        const month = $month.value;
+        const monthName = MONTH_NAMES[parseInt(month, 10) - 1];
+
+        try {
+            // Refetch current month's data directly to construct the prompt
+            const [dashRes, weightRes, dimsRes] = await Promise.all([
+                fetch(`/Dashboard/ChartData?year=${year}&month=${month}`),
+                fetch('/BodyWeight/ChartData'),
+                fetch('/BodyDimension/ChartData')
+            ]);
+
+            const [dashData, weightData, dimsData] = await Promise.all([
+                dashRes.json(),
+                weightRes.ok ? weightRes.json() : [],
+                dimsRes.ok ? dimsRes.json() : []
+            ]);
+
+            const s = dashData.summary || {};
+            const weights = weightData || [];
+            const dims = dimsData || [];
+
+            let prompt = `Act as a professional fitness coach. Analyze my shape and provide a detailed summary. 
+Include: what is going well, what can be improved, food advices, and training advices.
+IMPORTANT: Your response MUST be entirely in Russian.
+IMPORTANT: Do NOT use LaTeX formatting or math formulas (e.g., do not use $...$ or \\text{}). Use plain text.
+
+Data for ${monthName} ${year}:
+Total Workouts: ${s.totalWorkouts || 0}
+Total Distance: ${s.totalDistanceKm ? s.totalDistanceKm.toFixed(1) : 0} km
+Calories Burned: ${s.totalCaloriesBurned || 0} kcal
+Calories Gained: ${s.totalCaloriesGained || 0} kcal
+Net Calories: ${s.netCalories || 0} kcal
+Current Weight: ${s.currentWeightKg || 'N/A'} kg
+
+Weight Dynamics (Recent):
+${weights.slice(-5).map(w => `${w.date}: ${w.weight}kg`).join('\n')}
+
+Body Dimensions (Recent):
+${dims.slice(-3).map(d => `${d.date}: Chest ${d.chest}cm, Waist ${d.waist}cm, Hips ${d.hips}cm`).join('\n')}
+`;
+
+            const url = '/api/ai/analyze';
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10 * 60 * 1000); // 10 mins timeout
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    hostIp: window.aiConfig.hostIp,
+                    model: window.aiConfig.model,
+                    prompt: prompt
+                }),
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                throw new Error('Failed to get AI response');
+            }
+
+            const text = await response.text();
+            
+            // Basic markdown to html
+            rawAiResultHtml = text
+                .replace(/^### (.*$)/gim, '<h4>$1</h4>')
+                .replace(/^## (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^# (.*$)/gim, '<h2>$1</h2>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+                .replace(/\n/gim, '<br>');
+
+            document.getElementById('aiLoading').classList.add('d-none');
+            document.getElementById('aiResult').classList.remove('d-none');
+            document.getElementById('aiModalFooter').classList.remove('d-none');
+            document.getElementById('aiResult').innerHTML = rawAiResultHtml;
+
+        } catch (error) {
+            document.getElementById('aiLoading').classList.add('d-none');
+            document.getElementById('aiResult').classList.remove('d-none');
+            document.getElementById('aiResult').innerHTML = `<div class="alert alert-danger">Error contacting AI coach: ${error.message}</div>`;
+        }
+    });
+
+    document.getElementById("btnSaveAiReport")?.addEventListener("click", () => {
+        const monthName = MONTH_NAMES[parseInt($month.value, 10) - 1];
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <title>AI Fitness Coach Report</title>
+            <style>
+                body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; }
+                h1, h2, h3, h4 { color: #333; }
+            </style>
+        </head>
+        <body>
+            <h1>AI Fitness Coach Report - ${monthName} ${$year.value}</h1>
+            ${rawAiResultHtml}
+        </body>
+        </html>`;
+
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `AI_Fitness_Report_${$year.value}_${$month.value}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
 
     // ═══════════════════════════════════════════
     //  Init

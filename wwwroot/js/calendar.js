@@ -6,13 +6,13 @@
 
     // Workout type → emoji + label mapping
     const TYPE_META = {
-        Running:  { emoji: '🏃', label: 'Running'  },
-        Cycling:  { emoji: '🚴', label: 'Cycling'  },
-        Swimming: { emoji: '🏊', label: 'Swimming' },
-        Gym:      { emoji: '🏋️', label: 'Gym'      },
-        Yoga:     { emoji: '🧘', label: 'Yoga'     },
-        HIIT:     { emoji: '⚡', label: 'HIIT'     },
-        Other:    { emoji: '📋', label: 'Other'    }
+        Running:  { emoji: '🏃', label: 'Бег'  },
+        Cycling:  { emoji: '🚴', label: 'Велоспорт'  },
+        Swimming: { emoji: '🏊', label: 'Плавание' },
+        Gym:      { emoji: '🏋️', label: 'Тренажерный зал'      },
+        Yoga:     { emoji: '🧘', label: 'Йога'     },
+        HIIT:     { emoji: '⚡', label: 'ВИИТ'     },
+        Other:    { emoji: '📋', label: 'Другое'    }
     };
 
     // ── Build a rich tooltip string for an event ──
@@ -20,18 +20,18 @@
         const ext = event.extendedProps || {};
         
         if (ext.type === 'Food') {
-            return `🍔 Food: ${ext.caloriesGained} kcal`;
+            return `🍔 Питание: ${ext.caloriesGained} ккал`;
         }
         if (ext.type === 'Weight') {
-            return `⚖️ Weight: ${ext.weightKg} kg`;
+            return `⚖️ Вес: ${ext.weightKg} кг`;
         }
         
         const meta = TYPE_META[ext.type] || TYPE_META.Other;
         const parts = [`${meta.emoji} ${meta.label}`];
 
-        if (ext.distanceKm != null) parts.push(`${ext.distanceKm} km`);
-        if (ext.caloriesBurned != null) parts.push(`${ext.caloriesBurned} kcal`);
-        if (ext.durationMinutes != null) parts.push(`${ext.durationMinutes} min`);
+        if (ext.distanceKm != null) parts.push(`${ext.distanceKm} км`);
+        if (ext.caloriesBurned != null) parts.push(`${ext.caloriesBurned} ккал`);
+        if (ext.durationMinutes != null) parts.push(`${ext.durationMinutes} мин`);
 
         return parts.join(' · ');
     }

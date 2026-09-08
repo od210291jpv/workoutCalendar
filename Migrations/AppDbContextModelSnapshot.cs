@@ -153,6 +153,12 @@ namespace WorkoutCalendar.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AiHostIp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AiModel")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("TEXT");

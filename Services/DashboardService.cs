@@ -302,43 +302,43 @@ public class DashboardService : IDashboardService
             new()
             {
                 Icon = "🥇",
-                Title = "First Workout",
-                Description = "Complete your first workout",
+                Title = "Первая тренировка",
+                Description = "Выполните свою первую тренировку",
                 Unlocked = totalWorkouts >= 1
             },
             new()
             {
                 Icon = "🔟",
-                Title = "10 Workouts",
-                Description = "Complete 10 workouts",
+                Title = "10 тренировок",
+                Description = "Выполните 10 тренировок",
                 Unlocked = totalWorkouts >= 10
             },
             new()
             {
                 Icon = "💯",
-                Title = "100 Workouts",
-                Description = "Complete 100 workouts",
+                Title = "100 тренировок",
+                Description = "Выполните 100 тренировок",
                 Unlocked = totalWorkouts >= 100
             },
             new()
             {
                 Icon = "🏅",
-                Title = "30-Day Streak",
-                Description = "Work out 30 days in a row",
+                Title = "30 дней подряд",
+                Description = "Тренируйтесь 30 дней подряд",
                 Unlocked = streak.LongestStreak >= 30
             },
             new()
             {
                 Icon = "🏃",
-                Title = "100 km Club",
-                Description = "Cover 100 km total distance",
+                Title = "Клуб 100 км",
+                Description = "Пройдите или пробегите 100 км",
                 Unlocked = totalKm >= 100
             },
             new()
             {
                 Icon = "🔥",
-                Title = "10,000 Calories",
-                Description = "Burn 10,000 calories total",
+                Title = "10,000 калорий",
+                Description = "Сожгите 10,000 калорий за все время",
                 Unlocked = totalCalories >= 10000
             }
         };
@@ -367,11 +367,11 @@ public class DashboardService : IDashboardService
         // General recommendations based on workouts
         if (recentWorkouts.Count == 0)
         {
-            recs.Add(new RecommendationDto { Type = "warning", Message = "You haven't logged any workouts in the last 7 days. Time to get moving!" });
+            recs.Add(new RecommendationDto { Type = "warning", Message = "Вы не записали ни одной тренировки за последние 7 дней. Пора действовать!" });
         }
         else if (recentWorkouts.Count >= 4)
         {
-            recs.Add(new RecommendationDto { Type = "success", Message = "Great job! You are working out consistently." });
+            recs.Add(new RecommendationDto { Type = "success", Message = "Отличная работа! Вы тренируетесь регулярно." });
         }
 
         // Goal specific logic
@@ -379,43 +379,43 @@ public class DashboardService : IDashboardService
         {
             if (net > 0)
             {
-                recs.Add(new RecommendationDto { Type = "warning", Message = $"You are in a calorie surplus (+{net} kcal) for the last 7 days. Try to reduce intake or increase cardio to meet your weight loss goal." });
+                recs.Add(new RecommendationDto { Type = "warning", Message = $"У вас профицит калорий (+{net} ккал) за последние 7 дней. Постарайтесь уменьшить потребление пищи или увеличить кардио, чтобы достичь цели по снижению веса." });
             }
             else
             {
-                recs.Add(new RecommendationDto { Type = "success", Message = $"You are in a calorie deficit ({net} kcal). Keep it up for steady weight loss!" });
+                recs.Add(new RecommendationDto { Type = "success", Message = $"У вас дефицит калорий ({net} ккал). Так держать для стабильного снижения веса!" });
             }
         }
         else if (user.Goal == UserGoal.MuscleGain)
         {
             if (net < 0)
             {
-                recs.Add(new RecommendationDto { Type = "info", Message = $"You are in a calorie deficit ({net} kcal). You might need a slight surplus to optimize muscle gain." });
+                recs.Add(new RecommendationDto { Type = "info", Message = $"У вас дефицит калорий ({net} ккал). Возможно, вам нужен небольшой профицит для оптимизации набора мышечной массы." });
             }
             var gymWorkouts = recentWorkouts.Count(w => w.WorkoutType == WorkoutType.Gym);
             if (gymWorkouts < 2)
             {
-                recs.Add(new RecommendationDto { Type = "info", Message = "Aim for at least 2 strength/gym sessions a week to maximize muscle gain." });
+                recs.Add(new RecommendationDto { Type = "info", Message = "Старайтесь проводить не менее 2 силовых/тренажерных тренировок в неделю для максимального набора мышечной массы." });
             }
         }
 
         // Weight tracking
         if (recentWeight == null)
         {
-            recs.Add(new RecommendationDto { Type = "info", Message = "Consider logging your body weight to track progress." });
+            recs.Add(new RecommendationDto { Type = "info", Message = "Рекомендуем регулярно записывать свой вес для отслеживания прогресса." });
         }
         else if (user.TargetWeightKg.HasValue)
         {
             var diff = Math.Abs(recentWeight.WeightKg - user.TargetWeightKg.Value);
             if (diff <= 0.5)
             {
-                recs.Add(new RecommendationDto { Type = "success", Message = $"You are very close to your target weight of {user.TargetWeightKg.Value}kg!" });
+                recs.Add(new RecommendationDto { Type = "success", Message = $"Вы очень близки к своему целевому весу {user.TargetWeightKg.Value} кг!" });
             }
         }
 
         if (recs.Count == 0)
         {
-            recs.Add(new RecommendationDto { Type = "info", Message = "Keep logging your food and workouts to get personalized insights." });
+            recs.Add(new RecommendationDto { Type = "info", Message = "Продолжайте записывать свое питание и тренировки, чтобы получать персональные рекомендации." });
         }
 
         return recs;

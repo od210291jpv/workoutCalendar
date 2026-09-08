@@ -12,6 +12,7 @@ builder.Services.AddControllersWithViews();
 // ---- Application Services ----
 builder.Services.AddScoped<IWorkoutService, WorkoutService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddHttpClient("AiClient");
 
 // ---- Entity Framework Core + SQLite ----
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -61,13 +62,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
-// ---- Force invariant culture for decimal parsing ----
-var cultureInfo = new System.Globalization.CultureInfo("en-US");
+// ---- Force invariant culture for decimal parsing but Russian UI ----
+var cultureInfo = new System.Globalization.CultureInfo("ru-RU");
+// Keep decimal separator as dot to avoid breaking step="0.1" HTML inputs
+cultureInfo.NumberFormat.NumberDecimalSeparator = ".";
+cultureInfo.NumberFormat.CurrencyDecimalSeparator = ".";
+cultureInfo.NumberFormat.PercentDecimalSeparator = ".";
+
 System.Globalization.CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
-    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("en-US"),
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(cultureInfo),
     SupportedCultures = new[] { cultureInfo },
     SupportedUICultures = new[] { cultureInfo }
 });

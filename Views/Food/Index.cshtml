@@ -1,13 +1,13 @@
 @model IEnumerable<WorkoutCalendar.Models.FoodEntry>
 
 @{
-    ViewData["Title"] = "Food Log";
+    ViewData["Title"] = "Журнал питания";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2 mb-0">🍎 Food Log</h1>
+    <h1 class="h2 mb-0">🍎 Журнал питания</h1>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFoodModal">
-        <i class="bi bi-plus-lg"></i> Add Food
+        <i class="bi bi-plus-lg"></i> Добавить
     </button>
 </div>
 
@@ -17,18 +17,18 @@
             <table class="table table-hover mb-0 align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>Date</th>
-                        <th>Name</th>
-                        <th>Amount</th>
-                        <th>Calories</th>
-                        <th>Actions</th>
+                        <th>Дата</th>
+                        <th>Название</th>
+                        <th>Количество</th>
+                        <th>Калории</th>
+                        <th>Действия</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No food logged yet.</td>
+                            <td colspan="5" class="text-center text-muted py-4">Пока нет записей.</td>
                         </tr>
                     }
                     else
@@ -39,9 +39,9 @@
                                 <td>@item.Date.ToShortDateString()</td>
                                 <td>@item.Name</td>
                                 <td>@item.Amount</td>
-                                <td>@item.Calories kcal</td>
+                                <td>@item.Calories ккал</td>
                                 <td>
-                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this entry?');">
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Вы уверены, что хотите удалить эту запись?');">
                                         <button type="submit" class="btn btn-sm btn-outline-danger border-0">
                                             🗑️
                                         </button>
@@ -62,33 +62,33 @@
         <div class="modal-content">
             <form asp-action="Create" method="post">
                 <div class="modal-header border-bottom-0">
-                    <h5 class="modal-title fw-bold" id="addFoodModalLabel">Log Food</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold" id="addFoodModalLabel">Добавить питание</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold text-uppercase">Date</label>
+                        <label class="form-label text-muted small fw-bold text-uppercase">Дата</label>
                         <input type="date" name="Date" class="form-control form-control-lg" value="@DateTime.Today.ToString("yyyy-MM-dd")" required max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold text-uppercase">Food Name</label>
-                        <input type="text" name="Name" class="form-control form-control-lg" required placeholder="e.g. Chicken Breast" />
+                        <label class="form-label text-muted small fw-bold text-uppercase">Название</label>
+                        <input type="text" name="Name" class="form-control form-control-lg" required placeholder="напр. Куриная грудка" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold text-uppercase">Amount (optional)</label>
-                        <input type="text" name="Amount" class="form-control form-control-lg" placeholder="e.g. 200g, 1 cup" />
+                        <label class="form-label text-muted small fw-bold text-uppercase">Количество (необязательно)</label>
+                        <input type="text" name="Amount" class="form-control form-control-lg" placeholder="напр. 200г, 1 порция" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold text-uppercase">Calories</label>
+                        <label class="form-label text-muted small fw-bold text-uppercase">Калории</label>
                         <div class="input-group input-group-lg">
-                            <input type="number" name="Calories" class="form-control" required min="0" placeholder="e.g. 350" />
-                            <span class="input-group-text border-start-0 text-muted">kcal</span>
+                            <input type="number" name="Calories" class="form-control" required min="0" placeholder="напр. 350" />
+                            <span class="input-group-text border-start-0 text-muted">ккал</span>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary px-4">Сохранить</button>
                 </div>
             </form>
         </div>

@@ -1,49 +1,49 @@
 @model WorkoutCalendar.Models.Workout
 @{
-    ViewData["Title"] = "Workout Details";
+    ViewData["Title"] = "Детали тренировки";
 }
 
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Workout Details</h5>
+                <h5 class="mb-0">Детали тренировки</h5>
                 <span class="badge bg-light text-dark">@Model.WorkoutType</span>
             </div>
             <div class="card-body">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Date</dt>
+                    <dt class="col-sm-4">Дата</dt>
                     <dd class="col-sm-8">@Model.WorkoutDate.ToString("dddd, MMMM d, yyyy")</dd>
 
-                    <dt class="col-sm-4">Type</dt>
+                    <dt class="col-sm-4">Тип</dt>
                     <dd class="col-sm-8">@Model.WorkoutType</dd>
 
-                    <dt class="col-sm-4">Distance</dt>
-                    <dd class="col-sm-8">@(Model.DistanceKm.HasValue ? $"{Model.DistanceKm.Value:F2} km" : "—")</dd>
+                    <dt class="col-sm-4">Дистанция</dt>
+                    <dd class="col-sm-8">@(Model.DistanceKm.HasValue ? $"{Model.DistanceKm.Value:F2} км" : "—")</dd>
 
-                    <dt class="col-sm-4">Calories Burned</dt>
-                    <dd class="col-sm-8">@(Model.CaloriesBurned.HasValue ? $"{Model.CaloriesBurned.Value} kcal" : "—")</dd>
+                    <dt class="col-sm-4">Сожжено калорий</dt>
+                    <dd class="col-sm-8">@(Model.CaloriesBurned.HasValue ? $"{Model.CaloriesBurned.Value} ккал" : "—")</dd>
 
-                    <dt class="col-sm-4">Duration</dt>
-                    <dd class="col-sm-8">@(Model.DurationMinutes.HasValue ? $"{Model.DurationMinutes.Value} min" : "—")</dd>
+                    <dt class="col-sm-4">Длительность</dt>
+                    <dd class="col-sm-8">@(Model.DurationMinutes.HasValue ? $"{Model.DurationMinutes.Value} мин" : "—")</dd>
 
-                    <dt class="col-sm-4">Notes</dt>
+                    <dt class="col-sm-4">Заметки</dt>
                     <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notes) ? "—" : Model.Notes)</dd>
 
-                    <dt class="col-sm-4">Created</dt>
+                    <dt class="col-sm-4">Создано</dt>
                     <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
 
                     @if (Model.UpdatedAt.HasValue)
                     {
-                        <dt class="col-sm-4">Last Updated</dt>
+                        <dt class="col-sm-4">Изменено</dt>
                         <dd class="col-sm-8">@Model.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</dd>
                     }
                 </dl>
             </div>
             <div class="card-footer d-flex gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
-                <a asp-action="Index" class="btn btn-outline-secondary ms-auto">Back to List</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Изменить</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Удалить</a>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-auto">Назад к списку</a>
             </div>
         </div>
     </div>

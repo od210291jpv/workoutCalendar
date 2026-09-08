@@ -175,6 +175,60 @@ public class AccountController : Controller
     }
 
     // ------------------------------------------------------------------
+    //  PROFILE
+    // ------------------------------------------------------------------
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return NotFound();
+
+        var model = new ProfileDto
+        {
+            FullName = user.FullName ?? user.UserName!,
+            Goal = user.Goal,
+            TargetWeightKg = user.TargetWeightKg,
+            AiHostIp = user.AiHostIp,
+            AiModel = user.AiModel
+        };
+
+        return View(model);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profile(ProfileDto model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return NotFound();
+
+        user.FullName = model.FullName;
+        user.Goal = model.Goal;
+        user.TargetWeightKg = model.TargetWeightKg;
+        user.AiHostIp = model.AiHostIp;
+        user.AiModel = model.AiModel;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (result.Succeeded)
+        {
+            TempData["SuccessMessage"] = "Profile updated successfully.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
+        return View(model);
+    }
+
+    // ------------------------------------------------------------------
     //  ACCESS DENIED
     // ------------------------------------------------------------------
 
