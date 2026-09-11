@@ -44,4 +44,4 @@ steps:
   displayName: 'Run Docker container'
   inputs:
     script: |
-      docker run -d --name $(containerName) -p $(hostPort):$(containerPort) -v $(volumeName):/data --restart unless-stopped $(imageName)
+      docker run -d --name workoutcalendar_app --restart always -p 8099:8080 -v /var/www/temp:/data -e ConnectionStrings__DefaultConnection="Data Source=/data/workoutcalendar.db" workoutcalendar
