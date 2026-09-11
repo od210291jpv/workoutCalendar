@@ -8,14 +8,81 @@
 
     // ── Type metadata (emoji + label + colour) ──
     const TYPE_META = {
-        Running:  { emoji: "🏃", label: "Running",  color: "#28a745" },
-        Cycling:  { emoji: "🚴", label: "Cycling",  color: "#007bff" },
-        Swimming: { emoji: "🏊", label: "Swimming", color: "#17a2b8" },
-        Gym:      { emoji: "🏋️", label: "Gym",      color: "#dc3545" },
-        Yoga:     { emoji: "🧘", label: "Yoga",     color: "#6f42c1" },
-        HIIT:     { emoji: "⚡", label: "HIIT",     color: "#fd7e14" },
-        Other:    { emoji: "📋", label: "Other",    color: "#6c757d" }
+        Running:  { emoji: "🏃", label: "Running",  color: "#10b981" },   // emerald
+        Cycling:  { emoji: "🚴", label: "Cycling",  color: "#6366f1" },   // indigo
+        Swimming: { emoji: "🏊", label: "Swimming", color: "#0ea5e9" },   // sky
+        Gym:      { emoji: "🏋️", label: "Gym",      color: "#f43f5e" },   // rose
+        Yoga:     { emoji: "🧘", label: "Yoga",     color: "#a855f7" },   // violet
+        HIIT:     { emoji: "⚡", label: "HIIT",     color: "#f97316" },   // orange
+        Other:    { emoji: "📋", label: "Other",    color: "#94a3b8" }    // slate
     };
+
+    // ── Detect dark mode ──
+    function isDark() {
+        return document.documentElement.getAttribute("data-bs-theme") === "dark";
+    }
+
+    // ── Shared modern chart defaults ──
+    function baseScales(xLabel, yLabel) {
+        const dark = isDark();
+        const gridColor  = dark ? "rgba(255,255,255,0.06)" : "rgba(99,102,241,0.08)";
+        const tickColor  = dark ? "#64748b" : "#94a3b8";
+        const titleColor = dark ? "#94a3b8" : "#64748b";
+        return {
+            x: {
+                grid:  { color: gridColor, drawBorder: false },
+                ticks: { color: tickColor, font: { size: 11, family: "Inter, system-ui, sans-serif" } },
+                ...(xLabel ? { title: { display: true, text: xLabel, color: titleColor, font: { size: 11 } } } : {})
+            },
+            y: {
+                beginAtZero: true,
+                grid:  { color: gridColor, drawBorder: false },
+                ticks: { color: tickColor, font: { size: 11, family: "Inter, system-ui, sans-serif" } },
+                ...(yLabel ? { title: { display: true, text: yLabel, color: titleColor, font: { size: 11 } } } : {})
+            }
+        };
+    }
+
+    function baseTooltip() {
+        const dark = isDark();
+        return {
+            backgroundColor: dark ? "rgba(15,23,42,0.92)" : "rgba(255,255,255,0.95)",
+            titleColor:  dark ? "#e2e8f0" : "#1e293b",
+            bodyColor:   dark ? "#94a3b8" : "#475569",
+            borderColor: dark ? "rgba(255,255,255,0.08)" : "rgba(99,102,241,0.15)",
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 10,
+            titleFont:  { size: 12, weight: "600", family: "Inter, system-ui, sans-serif" },
+            bodyFont:   { size: 12, family: "Inter, system-ui, sans-serif" },
+            displayColors: true,
+            boxPadding: 4
+        };
+    }
+
+    function baseLegend() {
+        const dark = isDark();
+        return {
+            position: "bottom",
+            labels: {
+                padding: 18,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 12,
+                color: dark ? "#94a3b8" : "#64748b",
+                font: { size: 12, family: "Inter, system-ui, sans-serif" }
+            }
+        };
+    }
+
+    // Create a vertical gradient fill for a canvas dataset
+    function makeGradient(ctx, colorTop, colorBot, height) {
+        const h = height || 220;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0,   colorTop);
+        g.addColorStop(1,   colorBot);
+        return g;
+    }
 
     const MONTH_NAMES = [
         "Январь","Февраль","Март","Апрель","Май","Июнь",
@@ -146,51 +213,51 @@
         const ctx = document.getElementById("chartWeightDynamics")?.getContext("2d");
         if (!ctx) return;
         if (chartWeightDynamics) chartWeightDynamics.destroy();
-        
+
         if (!data || data.length === 0) {
-            // Show placeholder
             chartWeightDynamics = new Chart(ctx, {
                 type: "line",
-                data: { labels: ["No data"], datasets: [{ data: [] }] },
+                data: { labels: ["Нет данных"], datasets: [{ data: [] }] },
                 options: { responsive: true, maintainAspectRatio: false }
             });
             return;
         }
 
+        const gradient = makeGradient(ctx, "rgba(100,116,139,0.35)", "rgba(100,116,139,0.0)", 220);
+        const scales   = baseScales(null, "кг");
+        scales.y.min   = Math.floor(Math.min(...data.map(d => d.weight)) - 2);
+        scales.y.max   = Math.ceil(Math.max(...data.map(d => d.weight)) + 2);
+        scales.y.beginAtZero = false;
+
         chartWeightDynamics = new Chart(ctx, {
-            type: 'line',
+            type: "line",
             data: {
                 labels: data.map(d => d.date),
                 datasets: [{
-                    label: 'Weight (kg)',
+                    label: "Вес (кг)",
                     data: data.map(d => d.weight),
-                    borderColor: '#6c757d',
-                    backgroundColor: 'rgba(108, 117, 125, 0.15)',
+                    borderColor: "#64748b",
+                    borderWidth: 2,
+                    backgroundColor: gradient,
                     fill: true,
-                    tension: 0.3,
-                    pointRadius: 3,
-                    pointHoverRadius: 6
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#64748b",
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: "#fff",
+                    pointHoverBorderColor: "#64748b",
+                    pointHoverBorderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
                 plugins: {
                     legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: item => `${item.parsed.y} kg`
-                        }
-                    }
+                    tooltip: { ...baseTooltip(), callbacks: { label: item => ` ${item.parsed.y} кг` } }
                 },
-                scales: {
-                    x: { title: { display: true, text: 'Date' } },
-                    y: { 
-                        title: { display: true, text: 'Weight (kg)' },
-                        min: Math.floor(Math.min(...data.map(d => d.weight)) - 2),
-                        max: Math.ceil(Math.max(...data.map(d => d.weight)) + 2)
-                    }
-                }
+                scales
             }
         });
     }
@@ -211,65 +278,51 @@
         const ctx = document.getElementById("chartBodyDimensions")?.getContext("2d");
         if (!ctx) return;
         if (chartBodyDimensions) chartBodyDimensions.destroy();
-        
+
         if (!data || data.length === 0) {
-            // Show placeholder
             chartBodyDimensions = new Chart(ctx, {
                 type: "line",
-                data: { labels: ["No data"], datasets: [{ data: [] }] },
+                data: { labels: ["Нет данных"], datasets: [{ data: [] }] },
                 options: { responsive: true, maintainAspectRatio: false }
             });
             return;
         }
 
+        const makeDs = (label, values, color) => ({
+            label,
+            data: values,
+            borderColor: color,
+            backgroundColor: "transparent",
+            borderWidth: 2.5,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: color,
+            pointHoverRadius: 7,
+            pointHoverBackgroundColor: "#fff",
+            pointHoverBorderColor: color,
+            pointHoverBorderWidth: 2,
+            spanGaps: true
+        });
+
         chartBodyDimensions = new Chart(ctx, {
-            type: 'line',
+            type: "line",
             data: {
                 labels: data.map(d => d.date),
                 datasets: [
-                    {
-                        label: 'Chest (cm)',
-                        data: data.map(d => d.chest),
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
-                        spanGaps: true
-                    },
-                    {
-                        label: 'Waist (cm)',
-                        data: data.map(d => d.waist),
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
-                        spanGaps: true
-                    },
-                    {
-                        label: 'Hips (cm)',
-                        data: data.map(d => d.hips),
-                        borderColor: '#0ea5e9',
-                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                        tension: 0.3, pointRadius: 3, pointHoverRadius: 6,
-                        spanGaps: true
-                    }
+                    makeDs("Грудь (см)",  data.map(d => d.chest), "#6366f1"),
+                    makeDs("Талия (см)",  data.map(d => d.waist), "#10b981"),
+                    makeDs("Бёдра (см)", data.map(d => d.hips),  "#0ea5e9")
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: {
-                    mode: 'index',
-                    intersect: false,
-                },
+                interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { position: 'bottom' },
-                    tooltip: {
-                        callbacks: { label: item => `${item.dataset.label}: ${item.parsed.y} cm` }
-                    }
+                    legend: baseLegend(),
+                    tooltip: { ...baseTooltip(), callbacks: { label: item => ` ${item.dataset.label}: ${item.parsed.y} см` } }
                 },
-                scales: {
-                    x: { title: { display: true, text: 'Date' } },
-                    y: { title: { display: true, text: 'Centimeters (cm)' } }
-                }
+                scales: baseScales(null, "см")
             }
         });
     }
@@ -279,9 +332,12 @@
         const ctx = document.getElementById("chartDailyCalories").getContext("2d");
         if (chartDailyCalories) chartDailyCalories.destroy();
 
-        const labels = dailyStats.map(d => d.day);
+        const labels       = dailyStats.map(d => d.day);
         const burnedValues = dailyStats.map(d => d.caloriesBurned);
         const gainedValues = dailyStats.map(d => d.caloriesGained);
+
+        const gradBurned = makeGradient(ctx, "rgba(244,63,94,0.35)", "rgba(244,63,94,0.0)", 220);
+        const gradGained = makeGradient(ctx, "rgba(249,115,22,0.25)", "rgba(249,115,22,0.0)", 220);
 
         chartDailyCalories = new Chart(ctx, {
             type: "line",
@@ -289,43 +345,46 @@
                 labels,
                 datasets: [
                     {
-                        label: "Burned",
+                        label: "Сожжено",
                         data: burnedValues,
-                        borderColor: "#dc3545",
-                        backgroundColor: "rgba(220,53,69,0.12)",
+                        borderColor: "#f43f5e",
+                        borderWidth: 2.5,
+                        backgroundColor: gradBurned,
                         fill: true,
-                        tension: 0.3,
+                        tension: 0.4,
                         pointRadius: 3,
-                        pointHoverRadius: 6
+                        pointBackgroundColor: "#f43f5e",
+                        pointHoverRadius: 7,
+                        pointHoverBackgroundColor: "#fff",
+                        pointHoverBorderColor: "#f43f5e",
+                        pointHoverBorderWidth: 2
                     },
                     {
-                        label: "Gained",
+                        label: "Получено",
                         data: gainedValues,
-                        borderColor: "#ffc107",
-                        backgroundColor: "rgba(255,193,7,0.12)",
+                        borderColor: "#f97316",
+                        borderWidth: 2.5,
+                        backgroundColor: gradGained,
                         fill: true,
-                        tension: 0.3,
+                        tension: 0.4,
                         pointRadius: 3,
-                        pointHoverRadius: 6
+                        pointBackgroundColor: "#f97316",
+                        pointHoverRadius: 7,
+                        pointHoverBackgroundColor: "#fff",
+                        pointHoverBorderColor: "#f97316",
+                        pointHoverBorderWidth: 2
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            title: items => `Day ${items[0].label}`,
-                            label: item => `${item.parsed.y} kcal`
-                        }
-                    }
+                    legend: baseLegend(),
+                    tooltip: { ...baseTooltip(), callbacks: { title: items => `День ${items[0].label}`, label: item => ` ${item.dataset.label}: ${item.parsed.y} ккал` } }
                 },
-                scales: {
-                    x: { title: { display: true, text: "Day" } },
-                    y: { beginAtZero: true, title: { display: true, text: "Calories (kcal)" } }
-                }
+                scales: baseScales("День", "Калории (ккал)")
             }
         });
     }
@@ -336,20 +395,19 @@
         if (chartTypeBreakdown) chartTypeBreakdown.destroy();
 
         const filtered = typeBreakdown.filter(t => t.count > 0);
-        const labels = filtered.map(t => {
-            const meta = TYPE_META[t.type] || { emoji: "📋", label: t.type };
-            return `${meta.emoji} ${meta.label}`;
+        const labels   = filtered.map(t => {
+            const m = TYPE_META[t.type] || { emoji: "📋", label: t.type };
+            return `${m.emoji} ${m.label}`;
         });
         const values = filtered.map(t => t.count);
-        const colors = filtered.map(t => (TYPE_META[t.type] || { color: "#6c757d" }).color);
+        const colors = filtered.map(t => (TYPE_META[t.type] || { color: "#94a3b8" }).color);
 
         if (filtered.length === 0) {
-            // Show a placeholder message
             chartTypeBreakdown = new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                    labels: ["No workouts"],
-                    datasets: [{ data: [1], backgroundColor: ["#e9ecef"], borderWidth: 0 }]
+                    labels: ["Нет тренировок"],
+                    datasets: [{ data: [1], backgroundColor: [isDark() ? "#1e293b" : "#f1f5f9"], borderWidth: 0 }]
                 },
                 options: {
                     responsive: true,
@@ -360,6 +418,7 @@
             return;
         }
 
+        const dark = isDark();
         chartTypeBreakdown = new Chart(ctx, {
             type: "doughnut",
             data: {
@@ -367,20 +426,21 @@
                 datasets: [{
                     data: values,
                     backgroundColor: colors,
-                    borderWidth: 2,
-                    borderColor: "#fff"
+                    borderWidth: 3,
+                    borderColor: dark ? "#0f172a" : "#ffffff",
+                    hoverBorderWidth: 4,
+                    hoverOffset: 8
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: "55%",
+                cutout: "68%",
                 plugins: {
-                    legend: { position: "bottom", labels: { padding: 16, usePointStyle: true } },
+                    legend: baseLegend(),
                     tooltip: {
-                        callbacks: {
-                            label: item => ` ${item.label}: ${item.parsed} workout(s)`
-                        }
+                        ...baseTooltip(),
+                        callbacks: { label: item => ` ${item.label}: ${item.parsed} тр.` }
                     }
                 }
             }
@@ -395,36 +455,37 @@
         const labels = trend.map(t => MONTH_NAMES[t.month - 1]);
         const values = trend.map(t => t.distanceKm);
 
+        const gradient = makeGradient(ctx, "rgba(16,185,129,0.35)", "rgba(16,185,129,0.0)", 220);
+
         chartMonthlyTrend = new Chart(ctx, {
             type: "line",
             data: {
                 labels,
                 datasets: [{
-                    label: "Distance (km)",
+                    label: "Дистанция (км)",
                     data: values,
-                    borderColor: "#28a745",
-                    backgroundColor: "rgba(40,167,69,0.12)",
+                    borderColor: "#10b981",
+                    borderWidth: 2.5,
+                    backgroundColor: gradient,
                     fill: true,
-                    tension: 0.35,
+                    tension: 0.4,
                     pointRadius: 4,
-                    pointHoverRadius: 7
+                    pointBackgroundColor: "#10b981",
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: "#fff",
+                    pointHoverBorderColor: "#10b981",
+                    pointHoverBorderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
                 plugins: {
                     legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: item => `${item.parsed.y} km`
-                        }
-                    }
+                    tooltip: { ...baseTooltip(), callbacks: { label: item => ` ${item.parsed.y} км` } }
                 },
-                scales: {
-                    x: { title: { display: true, text: "Month" } },
-                    y: { beginAtZero: true, title: { display: true, text: "Distance (km)" } }
-                }
+                scales: baseScales("Месяц", "Дистанция (км)")
             }
         });
     }
