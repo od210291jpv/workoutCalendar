@@ -1,37 +1,408 @@
+@model WorkoutCalendar.Models.HomeStatsViewModel
 @{
     ViewData["Title"] = "Главная страница";
 }
 
-<div class="text-center my-5">
-    <h1 class="display-4">🏋️ Календарь Тренировок</h1>
-    <p class="lead">Отслеживайте свои тренировки, визуализируйте прогресс и сохраняйте мотивацию.</p>
-    <hr />
-    <div class="row justify-content-center mt-4">
-        <div class="col-md-4">
-            <div class="card text-bg-primary mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Запись тренировок</h5>
-                    <p class="card-text">Фиксируйте бег, велоспорт, занятия в зале, йогу и многое другое.</p>
-                </div>
+@section Styles {
+<style>
+/* ── Hero section – full-bleed out of Bootstrap .container ── */
+.hero-section {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+    position: relative;
+    overflow: hidden;
+
+    /* Break out of the Bootstrap container */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+}
+
+/* Animated gradient background blobs */
+.hero-section::before,
+.hero-section::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 14s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-section::before {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, #6366f1 0%, #3b82f6 60%, transparent 100%);
+    top: -150px; left: -180px;
+}
+.hero-section::after {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #a855f7 0%, #ec4899 60%, transparent 100%);
+    bottom: -120px; right: -150px;
+    animation-delay: -7s;
+}
+
+@@keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.08); }
+}
+
+/* ── Hero text ── */
+.hero-eyebrow {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #818cf8;
+    margin-bottom: 0.75rem;
+    position: relative; z-index: 1;
+}
+
+.hero-title {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #1e293b 0%, #4f46e5 60%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+}
+
+[data-bs-theme="dark"] .hero-title {
+    background: linear-gradient(135deg, #e2e8f0 0%, #818cf8 50%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    color: #64748b;
+    max-width: 520px;
+    line-height: 1.65;
+    position: relative; z-index: 1;
+}
+
+[data-bs-theme="dark"] .hero-subtitle { color: #94a3b8; }
+
+/* ── Stats grid ── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 860px;
+    margin-top: 3rem;
+    position: relative; z-index: 1;
+}
+
+@@media (max-width: 576px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+/* ── Glass card ── */
+.glass-card {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1.5rem;
+    padding: 2rem 1.75rem;
+    box-shadow:
+        0 8px 32px rgba(99, 102, 241, 0.08),
+        0 2px 8px rgba(0,0,0,0.04),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s cubic-bezier(.4,0,.2,1);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.glass-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow:
+        0 20px 48px rgba(99, 102, 241, 0.15),
+        0 8px 16px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+[data-bs-theme="dark"] .glass-card {
+    background: rgba(30, 41, 59, 0.6);
+    border-color: rgba(255,255,255,0.08);
+    box-shadow:
+        0 8px 32px rgba(0,0,0,0.3),
+        0 2px 8px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+[data-bs-theme="dark"] .glass-card::before {
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+}
+
+/* ── Card icon ── */
+.stat-icon {
+    width: 52px; height: 52px;
+    border-radius: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* Per-card accent colours */
+.card-users  .stat-icon { background: linear-gradient(135deg, #ede9fe, #c7d2fe); }
+.card-km     .stat-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.card-wrkout .stat-icon { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.card-cal    .stat-icon { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+
+[data-bs-theme="dark"] .card-users  .stat-icon { background: rgba(99, 102, 241, 0.25); }
+[data-bs-theme="dark"] .card-km     .stat-icon { background: rgba(16, 185, 129, 0.25); }
+[data-bs-theme="dark"] .card-wrkout .stat-icon { background: rgba(245, 158, 11, 0.25); }
+[data-bs-theme="dark"] .card-cal    .stat-icon { background: rgba(239, 68, 68, 0.25); }
+
+/* ── Stat number ── */
+.stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 0.3rem;
+}
+
+.stat-value {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+}
+
+.card-users  .stat-value { color: #4f46e5; }
+.card-km     .stat-value { color: #059669; }
+.card-wrkout .stat-value { color: #d97706; }
+.card-cal    .stat-value { color: #dc2626; }
+
+[data-bs-theme="dark"] .card-users  .stat-value { color: #818cf8; }
+[data-bs-theme="dark"] .card-km     .stat-value { color: #34d399; }
+[data-bs-theme="dark"] .card-wrkout .stat-value { color: #fbbf24; }
+[data-bs-theme="dark"] .card-cal    .stat-value { color: #f87171; }
+
+.stat-desc {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+[data-bs-theme="dark"] .stat-desc { color: #94a3b8; }
+
+/* ── Counter animation ── */
+.counter { display: inline-block; }
+
+/* ── CTA ── */
+.hero-cta {
+    display: flex;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 2.5rem;
+    position: relative; z-index: 1;
+}
+
+.btn-hero-primary {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.btn-hero-primary:hover {
+    background: linear-gradient(135deg, #4338ca, #6d28d9);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.55);
+    transform: translateY(-2px);
+    color: #fff;
+}
+
+.btn-hero-outline {
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #4f46e5;
+    border: 1.5px solid rgba(99,102,241,0.35);
+    border-radius: 1rem;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.btn-hero-outline:hover {
+    background: rgba(255,255,255,0.9);
+    border-color: #4f46e5;
+    transform: translateY(-2px);
+    color: #4338ca;
+}
+
+[data-bs-theme="dark"] .btn-hero-outline {
+    background: rgba(30,41,59,0.6);
+    color: #818cf8;
+    border-color: rgba(129,140,248,0.4);
+}
+[data-bs-theme="dark"] .btn-hero-outline:hover {
+    background: rgba(30,41,59,0.9);
+    border-color: #818cf8;
+    color: #a5b4fc;
+}
+</style>
+}
+
+<section class="hero-section">
+
+    <!-- Eyebrow + title -->
+    <p class="hero-eyebrow">🌍 Community Stats</p>
+    <h1 class="hero-title text-center">Together We Move</h1>
+    <p class="hero-subtitle text-center">
+        Отслеживайте тренировки, визуализируйте прогресс<br class="d-none d-md-inline">
+        и достигайте целей вместе с нашим сообществом.
+    </p>
+
+    <!-- Stats grid -->
+    <div class="stats-grid">
+
+        <!-- We Are -->
+        <div class="glass-card card-users">
+            <div class="stat-icon">👥</div>
+            <div class="stat-label">We Are</div>
+            <div class="stat-value">
+                <span class="counter" data-target="@Model.TotalUsers">0</span>
             </div>
+            <div class="stat-desc">участников в сообществе</div>
         </div>
-        <div class="col-md-4">
-            <div class="card text-bg-success mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Вид календаря</h5>
-                    <p class="card-text">Просматривайте историю тренировок в интерактивном календаре.</p>
-                </div>
+
+        <!-- We Ran -->
+        <div class="glass-card card-km">
+            <div class="stat-icon">🏃</div>
+            <div class="stat-label">We Ran</div>
+            <div class="stat-value">
+                <span class="counter" data-target="@Model.TotalKilometers" data-decimals="1">0</span>
+                <span style="font-size:1.2rem; font-weight:600"> km</span>
             </div>
+            <div class="stat-desc">километров преодолено</div>
         </div>
-        <div class="col-md-4">
-            <div class="card text-bg-warning mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Статистика</h5>
-                    <p class="card-text">Следите за сериями, калориями и трендами по месяцам.</p>
-                </div>
+
+        <!-- We Worked Out -->
+        <div class="glass-card card-wrkout">
+            <div class="stat-icon">🏋️</div>
+            <div class="stat-label">We Worked Out</div>
+            <div class="stat-value">
+                <span class="counter" data-target="@Model.TotalWorkouts">0</span>
             </div>
+            <div class="stat-desc">тренировок выполнено</div>
         </div>
-        <div>
+
+        <!-- We Burned -->
+        <div class="glass-card card-cal">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-label">We Burned</div>
+            <div class="stat-value">
+                <span class="counter" data-target="@Model.TotalCalories">0</span>
+            </div>
+            <div class="stat-desc">калорий сожжено</div>
         </div>
+
     </div>
-</div>
+
+    <!-- CTA buttons -->
+    <div class="hero-cta">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Workout" asp-action="Create" class="btn-hero-primary">
+                ➕ Добавить тренировку
+            </a>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn-hero-outline">
+                📊 Сводка
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Register" class="btn-hero-primary">
+                🚀 Присоединиться
+            </a>
+            <a asp-controller="Account" asp-action="Login" class="btn-hero-outline">
+                🔑 Войти
+            </a>
+        }
+    </div>
+
+</section>
+
+@section Scripts {
+<script>
+(function () {
+    function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+
+    function animateCounter(el) {
+        const target    = parseFloat(el.dataset.target) || 0;
+        const decimals  = parseInt(el.dataset.decimals || "0", 10);
+        const duration  = 1800; // ms
+        const start     = performance.now();
+
+        function step(now) {
+            const elapsed  = Math.min(now - start, duration);
+            const progress = easeOutQuart(elapsed / duration);
+            const current  = target * progress;
+            el.textContent = decimals > 0
+                ? current.toFixed(decimals)
+                : Math.round(current).toLocaleString("ru-RU");
+            if (elapsed < duration) requestAnimationFrame(step);
+            else el.textContent = decimals > 0
+                ? target.toFixed(decimals)
+                : target.toLocaleString("ru-RU");
+        }
+
+        requestAnimationFrame(step);
+    }
+
+    // Trigger on intersection (fires once when visible)
+    const counters = document.querySelectorAll(".counter");
+    if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((entries, o) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    animateCounter(e.target);
+                    o.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        counters.forEach(c => obs.observe(c));
+    } else {
+        counters.forEach(animateCounter);
+    }
+})();
+</script>
+}
